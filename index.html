@@ -1,0 +1,1842 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سامانه مدیریت اعتکاف</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+
+<style>
+:root{
+  --bg:#f2f7f6;
+  --card:#ffffffeb;
+  --solid:#ffffff;
+  --ink:#132a26;
+  --mut:#536b67;
+  --line:#d5e4e1;
+  --pri:#0d6e5e;
+  --pri-2:#138a78;
+  --on:#ffffff;
+  --soft:#e0f2ef;
+  --amb:#d99b00;
+  --ok:#157f59;
+  --bad:#c43b3b;
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --bg:#131f1d;
+  --card:#1c2c29eb;
+  --solid:#1c2c29;
+  --ink:#eef7f5;
+  --mut:#9ab5b0;
+  --line:#2b413d;
+  --pri:#38bda6;
+  --pri-2:#259c88;
+  --on:#07241f;
+  --soft:#193934;
+  --ok:#4cd4a3;
+  --bad:#ff8f8f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{
+  font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif;
+  color:var(--ink);
+  line-height:1.75;
+  min-height:100vh;
+  padding-bottom:88px;
+  padding-top:env(safe-area-inset-top, 0px);
+  background:radial-gradient(at 0 0,#0d6e5e1f,transparent 55%),radial-gradient(at 100% 100%,#138a781c,transparent 55%),var(--bg) fixed;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  max-width:1100px;
+  margin:auto;
+  padding:calc(14px + env(safe-area-inset-top, 16px)) 14px 12px;
+}
+h1{font-size:1.25rem;font-weight:850;color:var(--pri)}
+h2{font-size:1.05rem;margin:16px 0 8px;font-weight:800}
+small{color:var(--mut)}
+main{max-width:1100px;margin:auto;padding:0 14px;animation:in .2s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* دکمه‌ها و ورودی‌های ساده و تخت */
+button,input,select,textarea{
+  font:inherit;
+  color:inherit;
+  background:var(--solid);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:6px 12px;
+  min-height:38px;
+  max-width:100%;
+}
+input,select,textarea{transition:border-color .15s,background .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pri)}
+
+button{
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-weight:600;
+  background:var(--solid);
+  border:1px solid var(--line);
+  box-shadow:none;
+  transition:background .15s,border-color .15s,opacity .15s;
+}
+button:hover{background:var(--soft);border-color:var(--pri)}
+button:active{opacity:.82}
+
+button.pri,button.pri:hover{
+  color:var(--on);
+  background:var(--pri);
+  border-color:var(--pri);
+}
+button.pri:hover{background:var(--pri-2);border-color:var(--pri-2)}
+
+button.bad{
+  color:var(--bad);
+  background:transparent;
+  border-color:#e5baba;
+}
+button.bad:hover{background:#fdecec;border-color:var(--bad)}
+[data-theme=dark] button.bad{border-color:#5b3333}
+[data-theme=dark] button.bad:hover{background:#3a2020}
+
+button.on{color:#fff;border-color:var(--ok);background:var(--ok)}
+button.off{color:#fff;border-color:var(--bad);background:var(--bad)}
+button.svg-only{padding:7px 9px}
+button svg{width:17px;height:17px}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.row>input,.row>select{flex:1;min-width:130px}
+
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+
+/* کارت فشرده‌تر برای معتکفین و امور مالی */
+.p-card{
+  padding:9px 11px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.p-head{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+.p-info{
+  flex:1;
+  min-width:0;
+  line-height:1.45;
+}
+.p-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.p-title b{
+  font-size:.93rem;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.p-meta{
+  font-size:.77rem;
+  color:var(--mut);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  margin-top:1px;
+}
+.p-actions{
+  display:flex;
+  gap:5px;
+  padding-top:4px;
+  border-top:1px dashed var(--line);
+}
+.p-actions button{
+  flex:1;
+  min-height:31px;
+  padding:3px 8px;
+  font-size:.78rem;
+  border-radius:8px;
+}
+.p-actions button svg{width:14px;height:14px}
+
+/* چیدمان فشرده کارت پرداخت معتکفین */
+.fin-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+}
+.fin-name{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  flex:1;
+}
+.fin-name b{
+  font-size:.92rem;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fin-check{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:.78rem;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  cursor:pointer;
+  flex-shrink:0;
+  user-select:none;
+}
+.fin-check.is-paid{
+  border-color:var(--ok);
+  background:#e2f5ee;
+  color:var(--ok);
+}
+[data-theme=dark] .fin-check.is-paid{background:#163b2e}
+.fin-check input{
+  accent-color:var(--ok);
+  width:15px;
+  height:15px;
+  min-height:0;
+  margin:0;
+  padding:0;
+}
+.fin-controls{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  padding-top:5px;
+  border-top:1px dashed var(--line);
+}
+.fin-field{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.fin-field span{
+  font-size:.7rem;
+  color:var(--mut);
+  font-weight:700;
+}
+.fin-field input,.fin-field select{
+  width:100%;
+  min-height:32px;
+  padding:3px 8px;
+  font-size:.82rem;
+  border-radius:8px;
+}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.stats .card{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.stats b{display:block;font-size:1.35rem;line-height:1.25;font-weight:800}
+
+.tile,.av{
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  flex:none;
+  border-radius:10px;
+  background:var(--soft);
+  color:var(--pri);
+  font-weight:700;
+}
+.av{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  font-size:.88rem;
+}
+
+.hero{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  border-radius:14px;
+  padding:18px 20px;
+  color:#fff;
+  background:linear-gradient(125deg,#084c41,#0d6e5e 55%,#148f7b);
+}
+.ring{
+  display:grid;
+  place-items:center;
+  width:88px;
+  height:88px;
+  flex:none;
+  border-radius:50%;
+  background:conic-gradient(#fff calc(var(--p)*1%),#ffffff38 0);
+}
+.ring b{
+  display:grid;
+  place-items:center;
+  width:68px;
+  height:68px;
+  border-radius:50%;
+  background:#0a584b;
+  font-size:1.15rem;
+}
+
+nav{
+  position:fixed;
+  bottom:8px;
+  left:8px;
+  right:8px;
+  display:flex;
+  gap:2px;
+  padding:5px;
+  z-index:2;
+  background:var(--card);
+  backdrop-filter:blur(18px);
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+nav button{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  padding:5px 2px;
+  font-size:.7rem;
+  border:0;
+  background:none;
+  border-radius:10px;
+}
+nav button:hover{background:var(--soft)}
+nav button.act{background:var(--soft);color:var(--pri);font-weight:800}
+nav svg{width:20px;height:20px}
+@media(min-width:860px){
+  body{padding:0 210px 28px 0}
+  nav{top:8px;left:auto;width:196px;flex-direction:column;justify-content:flex-start;padding-top:16px}
+  nav button{flex:none;flex-direction:row;gap:10px;padding:8px 12px;font-size:.88rem}
+}
+
+dialog{
+  width:min(520px,94vw);
+  max-height:92vh;
+  margin:auto;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--solid);
+  color:var(--ink);
+  overflow:auto;
+}
+dialog[open]{animation:in .18s}
+dialog::backdrop{background:#091c1866;backdrop-filter:blur(3px)}
+form label{display:block;font-size:.84rem;margin-top:9px}
+form label>input,form label>select,form label>textarea{width:100%;margin-top:3px}
+
+.birth-panel{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.birth-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.birth-heading b{font-size:.9rem}.birth-heading small{font-size:.74rem;color:var(--mut);display:block}
+.birth-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--pri);color:#fff;font-size:1.1rem}
+.birth-fields{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.date-field{display:flex;flex-direction:column;gap:4px;margin:0!important}
+.date-field>span{font-size:.75rem;font-weight:700;color:var(--mut)}
+.date-field select,.date-field input{width:100%;min-height:42px;text-align:center;font-weight:700;border-radius:10px;margin-top:0}
+.date-field input{direction:ltr;font-variant-numeric:tabular-nums}
+.birth-age{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--solid);border:1px solid var(--line);font-size:.84rem}
+.birth-age strong{color:var(--pri);font-size:.95rem}
+
+.digit-input{direction:ltr;text-align:center;letter-spacing:.08em;font-variant-numeric:tabular-nums;font-weight:700}
+.money-input{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em}
+
+#toast{
+  position:fixed;
+  top:12px;
+  left:12px;
+  right:12px;
+  margin:auto;
+  max-width:420px;
+  padding:10px 12px;
+  z-index:9;
+  background:var(--solid);
+  border:1px solid var(--line);
+  border-right:4px solid var(--pri);
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:600;
+  font-size:.88rem;
+}
+#toast:empty{display:none}#toast.ok{border-right-color:var(--ok)}#toast.err{border-right-color:var(--bad)}
+
+.warn{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:8px}
+.warn>svg{width:48px;height:48px;padding:10px;border-radius:50%;background:#d99b0022;color:var(--amb)}
+.err{display:flex;align-items:center;gap:6px;margin-top:5px;padding:4px 9px;border-radius:8px;background:#c43b3b18;color:var(--bad);font-size:.78rem;font-weight:600}
+[aria-invalid=true]{border-color:var(--bad)!important;background:#c43b3b0d}
+
+.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.tabs button{flex:1;min-width:120px}
+.tabs button.act{background:var(--pri);color:var(--on);border-color:var(--pri)}
+
+.expense-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.expense-row:last-child{border-bottom:0}
+
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.71rem;font-weight:700;background:var(--soft);color:var(--pri);white-space:nowrap}
+.badge.ok{background:#e2f5ee;color:var(--ok)}
+.badge.warn{background:#fdf3d7;color:#a67400}
+.badge.bad{background:#fdeaea;color:var(--bad)}
+[data-theme=dark] .badge.ok{background:#163b2e}
+[data-theme=dark] .badge.bad{background:#3c1f1f}
+
+.pdf-fields label{display:flex;align-items:center;gap:8px;margin:7px 0}
+.pdf-fields input{width:auto;min-height:0}
+.check-row{display:flex;align-items:center;gap:9px;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.check-row input{width:auto;min-height:0;accent-color:var(--pri)}
+
+.filter-panel{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.filter-panel .filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.filter-panel label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;font-weight:700;color:var(--mut)}
+.filter-panel label input,.filter-panel label select{font-weight:600;color:var(--ink);min-height:36px}
+.filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.filter-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--pri);font-size:.75rem;font-weight:700}
+.filter-chip button{border:0;background:transparent;color:var(--bad);font-weight:800;min-height:auto;padding:0 3px}
+
+.grp-card{display:flex;flex-direction:column;gap:6px}
+.grp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.grp-meta{font-size:.82rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:10px}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:480px){
+  .grid{grid-template-columns:1fr;gap:6px}
+  .p-card{padding:8px 10px;gap:5px}
+  .av{width:30px;height:30px;font-size:.82rem}
+  .p-title b,.fin-name b{font-size:.88rem}
+  .p-meta{font-size:.73rem}
+  .p-actions button{min-height:29px;font-size:.75rem;padding:2px 6px}
+  .fin-field input,.fin-field select{min-height:30px;font-size:.78rem}
+}
+@media(max-width:400px){.birth-fields{grid-template-columns:1fr}.expense-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3L2 20h20zM12 10v4M12 17h.01"/></symbol>
+<symbol id="done" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-8 14-8 14 0M17 4a4 4 0 010 8M19 15c2 1 3 3 3 6"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 18l9 5 9-5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M9 11l3 3 8-9M20 13v7H4V4h11"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></symbol>
+<symbol id="report" viewBox="0 0 24 24"><path d="M4 20v-7M10 20V4M16 20v-10M2 20h20"/></symbol>
+</svg>
+<header>
+  <div><h1>سامانه مدیریت اعتکاف</h1><small id="today"></small></div>
+  <button data-a="theme" aria-label="تغییر پوسته" class="svg-only"><svg><use href="#moon"/></svg></button>
+</header>
+<main id="app">در حال بارگذاری…</main>
+<nav id="nav"></nav>
+<dialog id="dlg" aria-label="پنجره گفتگو"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const app = $('#app'), dlg = $('#dlg');
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const en = s => String(s).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const norm = s => en(s).replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase().trim();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+const _fmtCache = {};
+function persianParts(date, opts) {
+  const key = JSON.stringify(opts);
+  const f = _fmtCache[key] || (_fmtCache[key] = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', opts));
+  const map = {};
+  f.formatToParts(date).forEach(x => { if (x.type !== 'literal') map[x.type] = x.value; });
+  return map;
+}
+
+function jalaliAge(birth) {
+  const [y, m, d] = String(birth || '').split('/').map(Number);
+  if (!y || !m || !d || Number.isNaN(y)) return null;
+  const now = persianParts(new Date(), {year:'numeric', month:'numeric', day:'numeric'});
+  let age = +now.year - y;
+  if (m > +now.month || (m === +now.month && d > +now.day)) age--;
+  return age >= 0 ? age : null;
+}
+
+function validNid(nid) {
+  if (!/^\d{10}$/.test(nid)) return false;
+  if (/^(\d)\1{9}$/.test(nid)) return false;
+  const check = +nid[9];
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += +nid[i] * (10 - i);
+  const r = sum % 11;
+  return (r < 2 && check === r) || (r >= 2 && check === 11 - r);
+}
+
+function formatMoney(n) {
+  const v = Math.round(Number(n) || 0);
+  return v.toLocaleString('en-US');
+}
+function parseMoney(s) {
+  return Math.max(0, parseInt(en(String(s)).replace(/[^\d-]/g, ''), 10) || 0);
+}
+
+const MONTHS = 'فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند'.split(' ');
+
+function jdateFa(d) {
+  try {
+    const dt = d instanceof Date ? d : new Date(d);
+    const map = persianParts(dt, {day:'numeric', month:'numeric', year:'numeric'});
+    const day = map.day || '';
+    const monthIdx = Number(map.month || 0);
+    const year = map.year || '';
+    const monthName = MONTHS[monthIdx - 1] || '';
+    if (!day || !monthName || !year) {
+      return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {dateStyle: 'medium'}).format(dt);
+    }
+    return day + ' ' + monthName + ' ' + year;
+  } catch (e) {
+    try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {dateStyle: 'medium'}).format(new Date(d)); }
+    catch (e2) { return ''; }
+  }
+}
+
+const GRADES = {7:'هفتم', 8:'هشتم', 9:'نهم', 10:'دهم', 11:'یازدهم', 12:'دوازدهم'};
+const FIELDS = ['ریاضی فیزیک', 'علوم تجربی', 'علوم انسانی', 'فنی و حرفه‌ای', 'کاردانش'];
+const PAY_METHODS = {card: 'کارت‌به‌کارت', cash: 'نقد', pos: 'کارتخوان', '': '—'};
+
+let S = {rev:0, passengers:[], groups:[], attendance:{}, costs:{}, expenses:[], feeAmount:0, log:[]};
+let db, view = 'home', financeTab = 'people', day = iso(new Date());
+let F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort:'surname'};
+let showAdvFilter = false;
+
+let saveChain = Promise.resolve(true);
+function save(change, msg) {
+  if (!db) return Promise.resolve(false);
+  const run = () => doSave(change, msg);
+  const p = saveChain.then(run, run);
+  saveChain = p.then(() => true, () => false);
+  return p;
+}
+function doSave(change, msg) {
+  const next = JSON.parse(JSON.stringify(S));
+  change(next);
+  next.rev = S.rev + 1;
+  if (msg) next.log = [{t: Date.now(), m: msg}, ...next.log].slice(0, 40);
+  return new Promise(ok => {
+    let stale = false;
+    const done = async v => {
+      if (!v) {
+        if (stale) { S = await load(); render(); toast('داده در پنجره دیگری تغییر کرده بود؛ دوباره انجام دهید'); }
+        else toast('ذخیره نشد؛ فضای مرورگر را بررسی کنید');
+      }
+      ok(v);
+    };
+    try {
+      const tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'), r = st.get('state');
+      r.onsuccess = () => {
+        if (r.result && r.result.rev !== S.rev) { stale = true; tx.abort(); }
+        else st.put(next, 'state');
+      };
+      tx.oncomplete = () => { S = next; render(); autoBackup(); if (msg) toast(msg, 'ok'); done(true); };
+      tx.onabort = () => done(false);
+    } catch (e) { done(false); }
+  });
+}
+
+function openDB() {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open('etekafManager', 3);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+    };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+}
+function load() {
+  return new Promise((ok, no) => {
+    const r = db.transaction('kv').objectStore('kv').get('state');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+}
+
+const T = $('#toast');
+let timer;
+function toast(m, type = 'err') {
+  (dlg.open ? dlg : document.body).append(T);
+  T.className = type;
+  T.innerHTML = svg(type === 'ok' ? 'done' : 'alert') + '<span>' + esc(m) + '</span>';
+  clearTimeout(timer);
+  timer = setTimeout(() => T.textContent = '', 4000);
+}
+function modal(html) {
+  dlg.innerHTML = html + '<div class="row" style="margin-top:12px"><button type="button" data-a="close">بستن</button></div>';
+  if (!dlg.open) dlg.showModal();
+}
+function ask(text, fn) {
+  modal(`<div class="warn">${svg('alert')}<p>${esc(text)}</p></div><button class="off" data-a="yes">تأیید</button>`);
+  const yb = dlg.querySelector('[data-a="yes"]');
+  if (yb) yb.addEventListener('click', () => fn(), {once: true});
+}
+const svg = i => `<svg><use href="#${i}"/></svg>`;
+const icon = (a, id) => {
+  const i = /^edit|^add/.test(a) ? (id ? 'edit' : 'plus') : /^del/.test(a) ? 'trash' : /pdf|export|print/.test(a) ? 'file' : '';
+  return i ? svg(i) : '';
+};
+function fail(f, name, msg) {
+  const el = f.elements[name];
+  if (!el) return;
+  el.setAttribute('aria-invalid', 'true');
+  const m = document.createElement('div');
+  m.className = 'err';
+  m.innerHTML = svg('alert') + esc(msg);
+  el.parentElement.append(m);
+  el.focus();
+  el.scrollIntoView({block: 'center'});
+}
+const btn = (a, label, id = '', cls = '') =>
+  `<button type="button" class="${cls}" data-a="${esc(a)}" data-id="${esc(id)}">${icon(a, id)}${label}</button>`;
+const opts = (list, val, all) =>
+  (all ? `<option value="">${all}</option>` : '') +
+  list.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('');
+const empty = t => `<div class="card"><small>${t}</small></div>`;
+const stats = a => `<div class="stats">${a.map(([l, v]) =>
+  `<div class="card"><span class="tile"><svg><use href="#${/حاضر|غایب|ثبت/.test(l) ? 'check' : /هزینه|تومان|مانده|پرداخت/.test(l) ? 'file' : /گروه/.test(l) ? 'layers' : 'users'}"/></svg></span><div><b>${typeof v === 'number' ? fa(v) : esc(v)}</b><small>${l}</small></div></div>`
+).join('')}</div>`;
+
+const person = id => S.passengers.find(p => p.id === id);
+const groupOf = id => (S.groups || []).find(g => g.id === id);
+const fullName = p => [p.firstName, p.lastName].filter(Boolean).join(' ') || p.name || '—';
+const gradeText = p => (GRADES[p.grade] || '') + (p.field ? '، ' + p.field : '');
+const marks = () => S.attendance[day] || {};
+const costOf = id => S.costs?.[id] || {};
+
+function remainingOf(id) {
+  const c = costOf(id);
+  if (c.paid) return 0;
+  if (c.remaining != null) return Math.max(0, Number(c.remaining) || 0);
+  if (c.diff != null) return Math.max(0, -Number(c.diff) || 0);
+  return Number(S.feeAmount || 0);
+}
+
+function filtered() {
+  let list = S.passengers.filter(p => {
+    const c = costOf(p.id);
+    const g = groupOf(p.groupId);
+    if (F.q) {
+      const blob = norm([fullName(p), p.nid, p.school, p.phone, p.basijBase, p.father, p.firstName, p.lastName, g?.name, g?.leader, g?.location].filter(Boolean).join(' '));
+      if (!blob.includes(norm(F.q))) return false;
+    }
+    if (F.firstName && !norm(p.firstName || '').includes(norm(F.firstName))) return false;
+    if (F.lastName && !norm(p.lastName || '').includes(norm(F.lastName))) return false;
+    if (F.father && !norm(p.father || '').includes(norm(F.father))) return false;
+    if (F.school && p.school !== F.school) return false;
+    if (F.grade && String(p.grade) !== String(F.grade)) return false;
+    if (F.field && p.field !== F.field) return false;
+    if (F.groupId === '__none__' && p.groupId) return false;
+    if (F.groupId && F.groupId !== '__none__' && p.groupId !== F.groupId) return false;
+    if (F.basij === 'yes' && !p.isBasij) return false;
+    if (F.basij === 'no' && p.isBasij) return false;
+    if (F.paid === 'yes' && !c.paid) return false;
+    if (F.paid === 'no' && c.paid) return false;
+    if (F.method && (c.method || '') !== F.method) return false;
+    return true;
+  });
+  list.sort((a, b) => {
+    const key = F.sort || 'surname';
+    if (key === 'name') return fullName(a).localeCompare(fullName(b), 'fa');
+    if (key === 'school') return String(a.school||'').localeCompare(String(b.school||''), 'fa') || fullName(a).localeCompare(fullName(b), 'fa');
+    if (key === 'grade') return (Number(a.grade)||0) - (Number(b.grade)||0) || fullName(a).localeCompare(fullName(b), 'fa');
+    if (key === 'group') {
+      const ga = groupOf(a.groupId)?.name || 'ی';
+      const gb = groupOf(b.groupId)?.name || 'ی';
+      return ga.localeCompare(gb, 'fa') || fullName(a).localeCompare(fullName(b), 'fa');
+    }
+    const la = a.lastName || '';
+    const lb = b.lastName || '';
+    const cmp = String(la).localeCompare(String(lb), 'fa');
+    if (cmp !== 0) return cmp;
+    return fullName(a).localeCompare(fullName(b), 'fa');
+  });
+  return list;
+}
+
+function schoolList() {
+  return [...new Set(S.passengers.map(p => p.school).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fa'));
+}
+
+function activeFilterChips() {
+  const chips = [];
+  const add = (k, label, val) => { if (val) chips.push({k, label, val}); };
+  add('q', 'جستجو', F.q);
+  add('firstName', 'نام', F.firstName);
+  add('lastName', 'نام خانوادگی', F.lastName);
+  add('father', 'نام پدر', F.father);
+  add('school', 'مدرسه', F.school);
+  add('grade', 'پایه', F.grade ? (GRADES[F.grade] || F.grade) : '');
+  add('field', 'رشته', F.field);
+  if (F.groupId) {
+    add('groupId', 'گروه', F.groupId === '__none__' ? 'بدون گروه' : (groupOf(F.groupId)?.name || ''));
+  }
+  add('basij', 'بسیج', F.basij === 'yes' ? 'بسیجی' : F.basij === 'no' ? 'غیربسیجی' : '');
+  add('paid', 'پرداخت', F.paid === 'yes' ? 'کامل' : F.paid === 'no' ? 'ناقص' : '');
+  add('method', 'نحوه پرداخت', PAY_METHODS[F.method] || '');
+  return chips;
+}
+
+function filters() {
+  const schools = schoolList().map(s => [s, s]);
+  const fields = [...new Set(S.passengers.map(p => p.field).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa')).map(f => [f,f]);
+  const groupsOpts = [['__none__', 'بدون گروه'], ...(S.groups || []).map(g => [g.id, g.name])];
+  const chips = activeFilterChips();
+  const count = filtered().length;
+  return `<div class="row">
+      <input id="q" placeholder="جستجوی سریع (نام، کد ملی، گروه، مدرسه…)" value="${esc(F.q)}">
+      <select data-f="sort">${opts([
+        ['surname','مرتب: نام خانوادگی'],
+        ['name','مرتب: نام کامل'],
+        ['group','مرتب: گروه'],
+        ['school','مرتب: مدرسه'],
+        ['grade','مرتب: پایه'],
+      ], F.sort)}</select>
+      <button type="button" data-a="toggleAdvFilter" class="${showAdvFilter?'pri':''}">فیلتر پیشرفته</button>
+      <button type="button" data-a="clearFilters" class="bad">پاک کردن</button>
+    </div>
+    ${chips.length ? `<div class="row" style="margin-top:6px">${chips.map(c=>`<span class="filter-chip">${esc(c.label)}: ${esc(c.val)} <button type="button" data-a="clearChip" data-id="${esc(c.k)}" aria-label="حذف">×</button></span>`).join('')}<small style="margin-right:auto">${fa(count)} مورد</small></div>` : `<div class="row" style="margin-top:4px"><small>${fa(count)} مورد</small></div>`}
+    ${showAdvFilter ? `<div class="filter-panel">
+      <div class="filter-grid">
+        <label>نام<input data-f="firstName" value="${esc(F.firstName)}" placeholder="شامل…"></label>
+        <label>نام خانوادگی<input data-f="lastName" value="${esc(F.lastName)}" placeholder="شامل…"></label>
+        <label>نام پدر<input data-f="father" value="${esc(F.father)}" placeholder="شامل…"></label>
+        <label>گروه<select data-f="groupId">${opts(groupsOpts, F.groupId, 'همه')}</select></label>
+        <label>مدرسه<select data-f="school">${opts(schools, F.school, 'همه')}</select></label>
+        <label>پایه<select data-f="grade">${opts(Object.entries(GRADES), F.grade, 'همه')}</select></label>
+        <label>رشته<select data-f="field">${opts(fields, F.field, 'همه')}</select></label>
+        <label>بسیج<select data-f="basij">${opts([['yes','بسیجی'],['no','غیربسیجی']], F.basij, 'همه')}</select></label>
+        <label>وضعیت پرداخت<select data-f="paid">${opts([['yes','پرداخت کامل'],['no','ناقص / بدهکار']], F.paid, 'همه')}</select></label>
+        <label>نحوه پرداخت<select data-f="method">${opts(Object.entries(PAY_METHODS).filter(([k])=>k), F.method, 'همه')}</select></label>
+      </div>
+    </div>` : ''}`;
+}
+
+const views = {
+  home() {
+    const people = S.passengers.length;
+    const groupsCount = (S.groups || []).length;
+    const paid = S.passengers.filter(p => costOf(p.id).paid).length;
+    const m = Object.values(S.attendance[iso(new Date())] || {});
+    const expTotal = (S.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const pct = people ? Math.round(paid / people * 100) : 0;
+    return backupNotice() + `<div class="hero">
+      <div><h2 style="margin:0;color:#fff">وضعیت اعتکاف در یک نگاه</h2><p style="opacity:.9;font-size:.9rem">${fa(people)} معتکف در ${fa(groupsCount)} گروه ثبت شده‌اند</p></div>
+      <div class="ring" style="--p:${pct}"><b>${fa(pct)}٪</b></div>
+    </div>` +
+    stats([
+      ['کل معتکفین', people],
+      ['تعداد گروه‌ها', groupsCount],
+      ['پرداخت کامل', paid],
+      ['باقی‌مانده پرداخت', people - paid],
+      ['حاضر امروز', m.filter(x => x === 'p').length],
+      ['غایب امروز', m.filter(x => x === 'a').length],
+      ['جمع هزینه‌های اعتکاف', formatMoney(expTotal)]
+    ]);
+  },
+
+  people() {
+    return `<h2>فهرست معتکفین</h2>
+      <p class="row" style="margin-bottom:8px">${btn('editP', 'افزودن معتکف', '', 'pri')}</p>
+      ${filters()}
+      <div id="list" class="grid"></div>`;
+  },
+
+  groups() {
+    const gs = S.groups || [];
+    const unassigned = S.passengers.filter(p => !p.groupId || !groupOf(p.groupId)).length;
+    return `<div class="row" style="justify-content:space-between">
+        <div><h2 style="margin:0">گروه‌بندی معتکفین</h2><small>مدیریت حلقه‌ها، سرگروه‌ها و محل استقرار در مسجد</small></div>
+        ${btn('editG', 'گروه جدید', '', 'pri')}
+      </div>
+      ${stats([
+        ['تعداد گروه‌ها', gs.length],
+        ['افراد گروه‌بندی‌شده', S.passengers.length - unassigned],
+        ['بدون گروه', unassigned]
+      ])}
+      <div class="grid">${gs.map(g => {
+        const members = S.passengers.filter(p => p.groupId === g.id);
+        return `<article class="card grp-card">
+          <div class="grp-top">
+            <div>
+              <b style="font-size:1rem">${esc(g.name)}</b>
+              <div class="grp-meta">
+                <span>سرگروه: <b>${esc(g.leader || '—')}</b></span>
+                <span>محل استقرار: <b>${esc(g.location || '—')}</b></span>
+              </div>
+            </div>
+            <span class="badge">${fa(members.length)} نفر</span>
+          </div>
+          ${g.note ? `<small>${esc(g.note)}</small>` : ''}
+          <div class="p-actions">
+            ${btn('viewGroupMembers', 'مشاهده اعضا', g.id)}
+            ${btn('editG', 'ویرایش', g.id)}
+            ${btn('delG', 'حذف', g.id, 'bad')}
+          </div>
+        </article>`;
+      }).join('') || empty('هنوز گروهی تعریف نشده است. از دکمه «گروه جدید» برای ایجاد گروه با سرگروه و محل استقرار استفاده کنید.')}</div>`;
+  },
+
+  attend() {
+    return `<h2>حضور و غیاب معتکفین</h2>
+      <div class="row">
+        ${btn('day', 'روز قبل', -1)}
+        <b>${jdateFa(day + 'T12:00')}</b>
+        ${btn('day', 'روز بعد', 1)}
+        ${btn('day', 'امروز', 0)}
+      </div>
+      <p class="row" style="margin-top:8px">${btn('allPresent', 'همه حاضر', '', 'pri')}${btn('allAbsent', 'همه غایب', '', 'bad')}${btn('clearDay', 'پاک کردن این روز', '', 'bad')}<small>افرادی که هنوز ثبت نشده‌اند حاضر می‌شوند.</small></p>
+      ${filters()}
+      <div id="sum"></div>
+      <div id="list" class="grid"></div>`;
+  },
+
+  finance() {
+    const people = filtered();
+    const paidN = people.filter(p => costOf(p.id).paid).length;
+    const remainSum = people.reduce((s, p) => s + remainingOf(p.id), 0);
+    const exp = S.expenses || [];
+    const expTotal = exp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+    const peoplePanel = `
+      <div class="card" style="padding:10px 12px">
+        <div class="row">
+          <label style="flex:1;min-width:180px;font-size:.82rem;font-weight:700">هزینه مصوب هر نفر (تومان)
+            <input id="feeBase" class="money-input" inputmode="numeric" value="${formatMoney(S.feeAmount || 0)}" placeholder="مثلاً 250,000" style="width:100%;margin-top:3px">
+          </label>
+        </div>
+      </div>
+      ${stats([['تعداد', people.length], ['پرداخت کامل', paidN], ['جمع باقیمانده', formatMoney(remainSum)]])}
+      <div class="row"><input id="financeQ" placeholder="جستجوی نام و نام خانوادگی…"></div>
+      <div id="financeList" class="grid">${people.map(p => {
+        const c = costOf(p.id);
+        const isPaid = !!c.paid;
+        const rem = remainingOf(p.id);
+        return `<article class="card p-card finance-person" data-name="${esc(norm(fullName(p)))}">
+          <div class="fin-top">
+            <div class="fin-name">
+              <span class="av" style="width:28px;height:28px;font-size:.78rem">${esc(fullName(p)[0] || '')}</span>
+              <b>${esc(fullName(p))}</b>
+            </div>
+            <label class="fin-check ${isPaid ? 'is-paid' : ''}">
+              <input type="checkbox" data-paid="${esc(p.id)}" ${isPaid ? 'checked' : ''}>
+              <span>${isPaid ? 'تسویه شد' : 'پرداخت کامل'}</span>
+            </label>
+          </div>
+          <div class="fin-controls">
+            ${!isPaid ? `<label class="fin-field">
+              <span>باقی‌مانده (تومان)</span>
+              <input type="text" class="money-input" inputmode="numeric" data-remaining="${esc(p.id)}" value="${formatMoney(rem)}" placeholder="۰">
+            </label>` : ''}
+            <label class="fin-field">
+              <span>نحوه پرداخت</span>
+              <select data-method="${esc(p.id)}">
+                ${opts(Object.entries(PAY_METHODS).filter(([k]) => k), c.method || '', 'انتخاب کنید')}
+              </select>
+            </label>
+          </div>
+        </article>`;
+      }).join('') || empty('معتکفی یافت نشد.')}</div>`;
+
+    const expPanel = `
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div><h3 style="margin:0">هزینه‌های اعتکاف</h3><small>ثبت مخارج برنامه (نوشابه، پذیرایی، ...)</small></div>
+        ${btn('addExpense', 'افزودن هزینه', '', 'pri')}
+      </div>
+      ${stats([['تعداد ردیف', exp.length], ['جمع هزینه‌ها', formatMoney(expTotal)]])}
+      <div class="card">
+        ${exp.length ? exp.map(e => `
+          <div class="expense-row">
+            <div>
+              <b>${esc(e.title)}</b>
+              ${e.note ? `<br><small>${esc(e.note)}</small>` : ''}
+              <br><small>${e.date ? jdateFa(e.date + 'T12:00') : ''}</small>
+            </div>
+            <div style="font-weight:800;white-space:nowrap">${fa(formatMoney(e.amount))} تومان</div>
+            <div class="row">
+              ${btn('editExpense', 'ویرایش', e.id)}
+              ${btn('delExpense', 'حذف', e.id, 'bad')}
+            </div>
+          </div>`).join('') : '<small>هنوز هزینه‌ای ثبت نشده است.</small>'}
+      </div>
+      <p style="margin-top:12px">${btn('pdfExpenses', 'خروجی PDF فاکتور هزینه‌ها', '', 'pri')}</p>`;
+
+    return `<div class="row" style="justify-content:space-between">
+        <div><h2 style="margin:0">امور مالی اعتکاف</h2><small>پرداخت معتکفین و هزینه‌های برنامه</small></div>
+        <span class="tile">﷼</span>
+      </div>
+      <div class="tabs">
+        <button type="button" data-a="finTab" data-id="people" class="${financeTab === 'people' ? 'act' : ''}">پرداخت معتکفین</button>
+        <button type="button" data-a="finTab" data-id="expenses" class="${financeTab === 'expenses' ? 'act' : ''}">هزینه‌های اعتکاف</button>
+      </div>
+      ${financeTab === 'people' ? peoplePanel : expPanel}`;
+  },
+
+  reports() {
+    const ab = autoBackupInfo();
+    return `<div class="row" style="justify-content:space-between">
+        <h2>گزارش‌ها و ورود / خروج</h2>
+        ${btn('exportPdf', 'دانلود PDF معتکفین', '', 'pri')}
+      </div>
+      <h2>پشتیبان‌گیری</h2>
+      <div class="card">
+        ${btn('export', 'دریافت فایل پشتیبان', '', 'pri')}
+        <p style="margin-top:10px"><label>بازیابی از فایل <input type="file" id="imp" accept=".json,application/json"></label></p>
+        <small>اطلاعات فقط در همین مرورگر ذخیره می‌شود. مرتب پشتیبان بگیرید.</small>
+      </div>
+      <h2>پشتیبان خودکار</h2>
+      <div class="card">
+        ${ab
+          ? `<p>آخرین نسخه خودکار: <b>${jdateFa(ab.t)}</b> — ${fa((ab.state.passengers || []).length)} معتکف، نسخه ${fa(ab.rev || 0)}</p>
+             ${btn('restoreAuto', 'بازیابی اضطراری از نسخه خودکار', '', 'bad')}`
+          : '<small>هنوز پشتیبان خودکاری ثبت نشده است. با اولین تغییر داده، به‌صورت خودکار در مرورگر ذخیره می‌شود.</small>'}
+        <p style="margin-top:8px"><small>این نسخه پس از هر ذخیره به‌روز می‌شود و برای بازیابی اضطراری در مرورگر نگه داشته می‌شود.</small></p>
+      </div>`;
+  }
+};
+
+function list() {
+  const el = $('#list');
+  if (!el) return;
+  const l = filtered();
+  const m = marks();
+  if (view === 'attend') {
+    const p = l.filter(x => m[x.id] === 'p').length;
+    const a = l.filter(x => m[x.id] === 'a').length;
+    $('#sum').innerHTML = stats([['حاضر', p], ['غایب', a], ['ثبت‌نشده', l.length - p - a]]);
+  }
+  el.innerHTML = l.map(p => {
+    const age = jalaliAge(p.birth);
+    const g = groupOf(p.groupId);
+    const metaParts = [
+      p.school,
+      gradeText(p),
+      age !== null ? fa(age) + ' ساله' : ''
+    ].filter(Boolean).join(' · ');
+
+    return `<article class="card p-card">
+      <div class="p-head">
+        <span class="av">${esc(fullName(p)[0] || '')}</span>
+        <div class="p-info">
+          <div class="p-title">
+            <b>${esc(fullName(p))}</b>
+            <div style="display:flex;gap:4px;flex-shrink:0">
+              ${g ? `<span class="badge" title="${esc(g.location || '')}">${esc(g.name)}</span>` : ''}
+              ${p.isBasij ? `<span class="badge ok">بسیج</span>` : ''}
+            </div>
+          </div>
+          <div class="p-meta">${esc(metaParts || '—')}${g && g.location ? ` · 📍 ${esc(g.location)}` : ''}</div>
+        </div>
+      </div>
+      <div class="p-actions">${view === 'attend'
+        ? btn('markP', m[p.id] === 'p' ? '✓ حاضر' : 'حاضر', p.id, m[p.id] === 'p' ? 'on' : '') +
+          btn('markA', m[p.id] === 'a' ? '✕ غایب' : 'غایب', p.id, m[p.id] === 'a' ? 'off' : '')
+        : btn('showP', 'جزئیات', p.id) + btn('editP', 'ویرایش', p.id) + btn('delP', 'حذف', p.id, 'bad')
+      }</div>
+    </article>`;
+  }).join('') || empty('معتکفی پیدا نشد.');
+}
+
+function render() {
+  $('#nav').innerHTML = [
+    ['home', 'home', 'داشبورد'],
+    ['people', 'users', 'معتکفین'],
+    ['groups', 'layers', 'گروه‌ها'],
+    ['attend', 'check', 'حضور و غیاب'],
+    ['finance', 'file', 'امور مالی'],
+    ['reports', 'report', 'گزارش‌ها']
+  ].map(([v, i, t]) =>
+    `<button data-a="go" data-id="${v}" class="${v === view ? 'act' : ''}"><svg><use href="#${i}"/></svg>${t}</button>`
+  ).join('');
+  app.innerHTML = views[view]();
+  list();
+}
+
+const input = (n, l, v = '', x = 'required') =>
+  `<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
+
+function isJalaliLeap(jy) {
+  return [1, 5, 9, 13, 17, 22, 26, 30].includes(jy % 33);
+}
+
+function daysInMonth(m, y) {
+  if (m <= 6) return 31;
+  if (m <= 11) return 30;
+  return isJalaliLeap(y) ? 30 : 29;
+}
+
+function getJalaliYearNow() {
+  try {
+    const n = parseInt(persianParts(new Date(), {year:'numeric'}).year, 10);
+    if (!Number.isNaN(n) && n > 1300 && n < 1500) return n;
+  } catch (e) {}
+  return new Date().getFullYear() - 621;
+}
+
+function groupForm(id) {
+  const g = groupOf(id) || {};
+  modal(`<h2>${id ? 'ویرایش گروه' : 'ایجاد گروه جدید'}</h2>
+  <form novalidate id="gf" data-id="${esc(id || '')}">
+    ${input('name', 'نام گروه / حلقه', g.name || '', 'required placeholder="مثلاً گروه شهید همت یا حلقه ۱"')}
+    ${input('leader', 'نام سرگروه', g.leader || '', 'required placeholder="نام و نام خانوادگی سرگروه"')}
+    ${input('location', 'محل استقرار', g.location || '', 'placeholder="مثلاً شبستان اصلی، ستون سوم، رواق غربی"')}
+    <label>توضیحات (اختیاری)<textarea name="note">${esc(g.note || '')}</textarea></label>
+    <p style="margin-top:14px"><button class="pri">ذخیره گروه</button></p>
+  </form>`);
+}
+
+async function submitGroup(f) {
+  f.querySelectorAll('.err').forEach(e => e.remove());
+  f.querySelectorAll('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid'));
+  const v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, String(x).trim()]));
+  const id = f.dataset.id || '';
+  const key = id || uid();
+  if (!v.name) return fail(f, 'name', 'نام گروه را وارد کنید');
+  if (!v.leader) return fail(f, 'leader', 'نام سرگروه را وارد کنید');
+  if (await save(s => {
+    s.groups = s.groups || [];
+    const i = s.groups.findIndex(x => x.id === id);
+    if (i < 0) s.groups.push({id: key, ...v});
+    else Object.assign(s.groups[i], v);
+  }, `گروه «${v.name}» ذخیره شد`)) dlg.close();
+}
+
+function viewGroupMembers(id) {
+  const g = groupOf(id);
+  if (!g) return;
+  const members = S.passengers.filter(p => p.groupId === id);
+  modal(`<h2>${esc(g.name)}</h2>
+    <p><small>سرگروه:</small> <b>${esc(g.leader || '—')}</b> · <small>محل استقرار:</small> <b>${esc(g.location || '—')}</b></p>
+    <div style="margin-top:10px;max-height:50vh;overflow:auto">
+      ${members.length ? members.map((p, idx) => `<div style="padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+        <span>${fa(idx + 1)}. <b>${esc(fullName(p))}</b> <small>(${esc(p.school || '—')})</small></span>
+        ${btn('showP', 'جزئیات', p.id)}
+      </div>`).join('') : '<small>هنوز معتکفی در این گروه قرار نگرفته است.</small>'}
+    </div>`);
+}
+
+function passengerForm(id) {
+  const p = person(id) || {};
+  const legacy = String(p.name || '').trim().split(/\s+/);
+  const firstName = p.firstName ?? legacy.shift() ?? '';
+  const lastName = p.lastName ?? legacy.join(' ');
+  const [by = '', bm = '', bd = ''] = String(p.birth || '').split('/');
+  const grade = p.grade || 7;
+  const yearNow = getJalaliYearNow();
+  const years = Array.from({length: 35}, (_, i) => yearNow - 5 - i);
+  const groupOpts = (S.groups || []).map(g => [g.id, `${g.name}${g.leader ? ' — سرگروه: ' + g.leader : ''}${g.location ? ' (' + g.location + ')' : ''}`]);
+
+  modal(`<h2>${id ? 'ویرایش اطلاعات معتکف' : 'ثبت معتکف جدید'}</h2>
+  <form novalidate id="pf" data-id="${esc(id || '')}">
+    ${input('firstName', 'نام', firstName)}
+    ${input('lastName', 'نام خانوادگی', lastName)}
+    ${input('father', 'نام پدر', p.father || '')}
+    ${input('nid', 'کد ملی (۱۰ رقم)', p.nid || '', 'required inputmode="numeric" maxlength="10" class="digit-input" placeholder="مثلاً 0012345678"')}
+    ${input('phone', 'شماره تماس (اختیاری)', p.phone || '', 'type="tel" inputmode="tel" class="digit-input" placeholder="شماره تماس"')}
+    ${input('school', 'مدرسه', p.school || '')}
+
+    <label>گروه و محل استقرار (اختیاری)
+      <select name="groupId">${opts(groupOpts, p.groupId || '', 'بدون گروه')}</select>
+    </label>
+
+    <label>پایه تحصیلی
+      <select name="grade" id="gradeSel">${opts(Object.entries(GRADES), grade)}</select>
+    </label>
+    <label id="fieldWrap" ${grade < 10 ? 'hidden' : ''}>رشته
+      <select name="field">${opts(FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}</select>
+    </label>
+
+    <div class="check-row">
+      <input type="checkbox" name="isBasij" id="isBasij" ${p.isBasij ? 'checked' : ''}>
+      <label for="isBasij" style="margin:0">عضو پایگاه بسیج است</label>
+    </div>
+    <label id="basijWrap" ${p.isBasij ? '' : 'hidden'}>نام پایگاه بسیج
+      <input name="basijBase" value="${esc(p.basijBase || '')}" placeholder="مثلاً پایگاه شهید ...">
+    </label>
+
+    <div class="birth-panel">
+      <div class="birth-heading">
+        <div class="birth-icon">📅</div>
+        <div><b>تاریخ تولد (شمسی)</b><small>می‌توانید از لیست انتخاب کنید یا عدد را دستی بنویسید</small></div>
+      </div>
+      <div class="birth-fields">
+        <label class="date-field"><span>روز</span>
+          <input name="d" type="number" min="1" max="31" inputmode="numeric" value="${bd || ''}" list="dayList" placeholder="۱–۳۱">
+          <datalist id="dayList">${Array.from({length:31},(_,i)=>`<option value="${i+1}">`).join('')}</datalist>
+        </label>
+        <label class="date-field"><span>ماه</span>
+          <select name="m">
+            <option value="">ماه</option>
+            ${MONTHS.map((name, i) => `<option value="${i+1}" ${String(bm)===String(i+1)?'selected':''}>${fa(i+1)} — ${name}</option>`).join('')}
+          </select>
+        </label>
+        <label class="date-field"><span>سال</span>
+          <input name="y" type="number" min="1300" max="1500" inputmode="numeric" value="${by || ''}" list="yearList" placeholder="مثلاً ۱۳۸۵">
+          <datalist id="yearList">${years.map(y => `<option value="${y}">`).join('')}</datalist>
+        </label>
+      </div>
+      <div class="birth-age"><span>سن تقریبی</span><strong id="birthAgeValue">—</strong></div>
+    </div>
+
+    <label>توضیحات (اختیاری)<textarea name="note">${esc(p.note || '')}</textarea></label>
+    <p style="margin-top:14px"><button class="pri">ذخیره اطلاعات معتکف</button></p>
+  </form>`);
+
+  const form = dlg.querySelector('#pf');
+  const updateAge = () => {
+    const birth = `${form.elements.y.value}/${form.elements.m.value}/${form.elements.d.value}`;
+    const a = jalaliAge(birth);
+    const el = form.querySelector('#birthAgeValue');
+    if (el) el.textContent = a === null ? '—' : `${fa(a)} سال`;
+  };
+  form.querySelectorAll('[name="d"],[name="m"],[name="y"]').forEach(x => x.addEventListener('input', updateAge));
+  form.querySelectorAll('[name="d"],[name="m"],[name="y"]').forEach(x => x.addEventListener('change', updateAge));
+  form.elements.grade.addEventListener('change', () => {
+    form.querySelector('#fieldWrap').hidden = +form.elements.grade.value < 10;
+  });
+  form.elements.isBasij.addEventListener('change', () => {
+    form.querySelector('#basijWrap').hidden = !form.elements.isBasij.checked;
+  });
+  updateAge();
+}
+
+async function submit(f) {
+  f.querySelectorAll('.err').forEach(e => e.remove());
+  f.querySelectorAll('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid'));
+  const v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, String(x).trim()]));
+  const id = f.dataset.id || '';
+  const key = id || uid();
+
+  for (const [k, t] of [
+    ['firstName', 'نام را وارد کنید'],
+    ['lastName', 'نام خانوادگی را وارد کنید'],
+    ['father', 'نام پدر را وارد کنید'],
+    ['school', 'نام مدرسه را وارد کنید']
+  ]) if (!v[k]) return fail(f, k, t);
+
+  v.nid = en(v.nid);
+  v.phone = en(v.phone);
+  if (!validNid(v.nid)) return fail(f, 'nid', 'کد ملی معتبر نیست');
+  if (S.passengers.some(p => p.nid === v.nid && p.id !== id)) return fail(f, 'nid', 'این کد ملی قبلاً ثبت شده است');
+  if (v.phone && !/^\+?\d{8,14}$/.test(v.phone)) return fail(f, 'phone', 'شماره تلفن معتبر نیست');
+
+  const y = +en(v.y), m = +en(v.m), d = +en(v.d);
+  if (!y || !m || !d) return fail(f, 'd', 'تاریخ تولد را کامل وارد کنید');
+  if (y < 1300 || y > 1500) return fail(f, 'y', 'سال تولد نامعتبر است');
+  if (m < 1 || m > 12) return fail(f, 'm', 'ماه نامعتبر است');
+  if (d < 1 || d > daysInMonth(m, y)) return fail(f, 'd', 'روز با ماه انتخاب‌شده سازگار نیست');
+  v.birth = `${y}/${m}/${d}`;
+  v.grade = +v.grade;
+  v.field = v.grade >= 10 ? (v.field || '') : '';
+  v.groupId = v.groupId || '';
+  v.isBasij = !!f.elements.isBasij.checked;
+  v.basijBase = v.isBasij ? (v.basijBase || '') : '';
+  v.name = `${v.firstName} ${v.lastName}`;
+  delete v.y; delete v.m; delete v.d;
+
+  if (await save(s => {
+    const i = s.passengers.findIndex(p => p.id === id);
+    if (i < 0) s.passengers.push({id: key, ...v});
+    else Object.assign(s.passengers[i], v);
+  }, `اطلاعات معتکف «${v.name}» ذخیره شد`)) dlg.close();
+}
+
+function details(id) {
+  const p = person(id);
+  if (!p) return;
+  const age = jalaliAge(p.birth);
+  const c = costOf(id);
+  const rem = remainingOf(id);
+  const g = groupOf(p.groupId);
+  modal(`<h2>${esc(fullName(p))}</h2>
+    ${[
+      ['نام', p.firstName],
+      ['نام خانوادگی', p.lastName],
+      ['نام پدر', p.father],
+      ['کد ملی', fa(p.nid)],
+      ['تلفن', p.phone ? fa(p.phone) : '—'],
+      ['گروه', g ? g.name : '—'],
+      ['سرگروه', g?.leader || '—'],
+      ['محل استقرار', g?.location || '—'],
+      ['مدرسه', p.school || '—'],
+      ['پایه و رشته', gradeText(p) || '—'],
+      ['بسیج', p.isBasij ? ('بله' + (p.basijBase ? ' — ' + p.basijBase : '')) : 'خیر'],
+      ['تاریخ تولد', p.birth ? fa(p.birth) : '—'],
+      ['سن', age === null ? '—' : fa(age) + ' سال'],
+      ['وضعیت پرداخت', c.paid ? 'پرداخت کامل' : 'ناقص'],
+      ...(!c.paid ? [['باقیمانده', rem > 0 ? fa(formatMoney(rem)) + ' تومان' : '۰']] : []),
+      ['نحوه پرداخت', PAY_METHODS[c.method || ''] || '—'],
+      ['توضیحات', p.note || '—']
+    ].map(([k, v]) => `<p style="font-size:.9rem;margin:4px 0"><small>${k}:</small> ${esc(v)}</p>`).join('')}
+    <div class="row" style="margin-top:10px">${btn('editP', 'ویرایش', id)}</div>`);
+}
+
+function expenseForm(id) {
+  const e = (S.expenses || []).find(x => x.id === id) || {title:'', amount:0, note:'', date: iso(new Date())};
+  modal(`<h2>${id ? 'ویرایش هزینه' : 'ثبت هزینه جدید'}</h2>
+  <form novalidate id="ef" data-id="${esc(id || '')}">
+    <label>موضوع هزینه<input name="title" value="${esc(e.title)}" required placeholder="مثلاً نوشابه و پذیرایی"></label>
+    <label>مبلغ (تومان)<input name="amount" class="money-input" inputmode="numeric" value="${formatMoney(e.amount || 0)}" required></label>
+    <label>تاریخ (تقویم دستگاه)<input name="date" type="date" value="${e.date || iso(new Date())}"><small id="jalaliDateHint"></small></label>
+    <label>توضیح (اختیاری)<textarea name="note">${esc(e.note || '')}</textarea></label>
+    <p style="margin-top:14px"><button class="pri">ذخیره هزینه</button></p>
+  </form>`);
+  const dateInp = dlg.querySelector('input[name="date"]');
+  const hint = dlg.querySelector('#jalaliDateHint');
+  const syncHint = () => { if (hint && dateInp && dateInp.value) hint.textContent = 'معادل شمسی: ' + jdateFa(dateInp.value + 'T12:00'); };
+  if (dateInp) { dateInp.addEventListener('change', syncHint); syncHint(); }
+}
+
+async function submitExpense(f) {
+  f.querySelectorAll('.err').forEach(e => e.remove());
+  const title = f.elements.title.value.trim();
+  const amount = parseMoney(f.elements.amount.value);
+  const note = f.elements.note.value.trim();
+  const date = f.elements.date.value || iso(new Date());
+  const id = f.dataset.id || '';
+  if (!title) return fail(f, 'title', 'موضوع را وارد کنید');
+  if (!amount) return fail(f, 'amount', 'مبلغ معتبر وارد کنید');
+  const key = id || uid();
+  if (await save(s => {
+    s.expenses = s.expenses || [];
+    const i = s.expenses.findIndex(x => x.id === id);
+    const row = {id: key, title, amount, note, date};
+    if (i < 0) s.expenses.unshift(row);
+    else s.expenses[i] = row;
+  }, `هزینه «${title}» ذخیره شد`)) dlg.close();
+}
+
+function pdfOptions() {
+  const fields = [
+    ['father', 'نام پدر'], ['nid', 'کد ملی'], ['phone', 'شماره تماس'],
+    ['group', 'گروه / سرگروه'], ['location', 'محل استقرار'],
+    ['birth', 'تاریخ تولد'], ['age', 'سن'], ['school', 'مدرسه'],
+    ['grade', 'پایه و رشته'], ['basij', 'بسیج / پایگاه'],
+    ['paid', 'وضعیت پرداخت'], ['remaining', 'باقیمانده'], ['method', 'نحوه پرداخت']
+  ];
+  modal(`<h2>ستون‌های خروجی PDF معتکفین</h2>
+    <p><small>نام و نام خانوادگی همیشه درج می‌شود.</small></p>
+    <div class="pdf-fields">
+      <label><input type="checkbox" checked disabled> نام و نام خانوادگی</label>
+      ${fields.map(([k, l]) =>
+        `<label><input type="checkbox" name="pdfField" value="${k}" ${['nid','group','location','school','grade','paid'].includes(k)?'checked':''}> ${l}</label>`
+      ).join('')}
+    </div>
+    <p style="margin-top:14px">${btn('generatePdf', 'ادامه و چاپ / PDF', '', 'pri')}</p>`);
+}
+
+function downloadBlob(filename, content, mime) {
+  mime = mime || 'text/html;charset=utf-8';
+  try {
+    if (window.FreeApp && typeof FreeApp.saveFile === 'function') {
+      let nativeOk = false;
+      try {
+        const str = typeof content === 'string' ? content : String(content);
+        const dataUrl = 'data:' + mime + ';charset=utf-8,' + encodeURIComponent(str);
+        const ret = FreeApp.saveFile(filename, mime, dataUrl);
+        if (ret && typeof ret.then === 'function') {
+          ret.then(ok => { if (ok) toast('فایل در Downloads ذخیره شد', 'ok'); });
+          nativeOk = true;
+        } else if (ret) {
+          nativeOk = true;
+        }
+      } catch (e) {}
+      if (nativeOk) return true;
+      try {
+        if (typeof FreeApp.shareFile === 'function') {
+          const str = typeof content === 'string' ? content : String(content);
+          const b64 = btoa(unescape(encodeURIComponent(str)));
+          if (FreeApp.shareFile(filename, mime, b64)) return true;
+        }
+      } catch (e) {}
+    }
+  } catch (e) {}
+
+  try {
+    const blob = content instanceof Blob ? content : new Blob([content], {type: mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      try { document.body.removeChild(a); } catch (e) {}
+      URL.revokeObjectURL(url);
+    }, 1500);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+let __vazirFontBase64 = null;
+
+async function loadVazirFontBase64() {
+  if (__vazirFontBase64) return __vazirFontBase64;
+  const urls = [
+    'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf',
+    'https://cdnjs.cloudflare.com/ajax/libs/vazirmatn/33.003/fonts/ttf/Vazirmatn-Regular.ttf'
+  ];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const buf = await res.arrayBuffer();
+      let binary = '';
+      const bytes = new Uint8Array(buf);
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      __vazirFontBase64 = btoa(binary);
+      return __vazirFontBase64;
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function loadPdfLibs() {
+  const load = src => new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = no;
+    document.head.appendChild(s);
+  });
+  try {
+    if (!(window.jspdf || window.jsPDF)) {
+      await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    }
+    const hasAuto = () => {
+      try {
+        const J = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+        return !!(J && J.API && J.API.autoTable);
+      } catch (e) { return false; }
+    };
+    if (!hasAuto()) {
+      await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+    }
+    return !!(window.jspdf || window.jsPDF);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function makeTextPdf({ title, sub, head, body, landscape }) {
+  const ok = await loadPdfLibs();
+  if (!ok) throw new Error('no-jspdf');
+  const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+  const fontB64 = await loadVazirFontBase64();
+  const doc = new JsPDF({
+    orientation: landscape ? 'landscape' : 'portrait',
+    unit: 'mm',
+    format: 'a4'
+  });
+  if (fontB64) {
+    doc.addFileToVFS('Vazirmatn-Regular.ttf', fontB64);
+    doc.addFont('Vazirmatn-Regular.ttf', 'Vazirmatn', 'normal');
+    doc.setFont('Vazirmatn', 'normal');
+  }
+  const pageW = doc.internal.pageSize.getWidth();
+  let y = 14;
+  const titleLines = Array.isArray(title) ? title : String(title || '').split('\n').filter(Boolean);
+  titleLines.forEach((line, idx) => {
+    doc.setFontSize(idx === 0 && titleLines.length > 1 ? 12 : 14);
+    doc.text(String(line), pageW / 2, y, { align: 'center' });
+    y += 8;
+  });
+  let tableStartY = y + 4;
+  if (sub) {
+    doc.setFontSize(10);
+    doc.text(String(sub), pageW / 2, y, { align: 'center' });
+    tableStartY = y + 6;
+  }
+
+  const headRtl = head.slice().reverse();
+  const bodyRtl = body.map(row => row.slice().reverse());
+
+  doc.autoTable({
+    head: [headRtl],
+    body: bodyRtl,
+    startY: tableStartY,
+    styles: {
+      font: fontB64 ? 'Vazirmatn' : 'helvetica',
+      fontStyle: 'normal',
+      fontSize: 9,
+      cellPadding: 2.5,
+      halign: 'center',
+      valign: 'middle',
+      overflow: 'linebreak'
+    },
+    headStyles: {
+      fillColor: [13, 110, 94],
+      textColor: 255,
+      font: fontB64 ? 'Vazirmatn' : 'helvetica',
+      halign: 'center'
+    },
+    alternateRowStyles: { fillColor: [238, 247, 245] },
+    margin: { left: 10, right: 10 }
+  });
+  return doc;
+}
+
+async function savePdfDoc(doc, pdfName) {
+  const dataUri = doc.output('datauristring');
+  const base64 = dataUri.split(',')[1] || '';
+  const ab = doc.output('arraybuffer');
+  let saved = false;
+  let savedPath = '';
+  try {
+    if (window.FreeApp && typeof FreeApp.saveFile === 'function') {
+      try {
+        if (typeof FreeApp.on === 'function') {
+          FreeApp.on('saved', d => {
+            if (d && (d.location || d.name)) savedPath = d.location || d.name;
+          });
+        }
+      } catch (e) {}
+      const ret = FreeApp.saveFile(pdfName, 'application/pdf', dataUri);
+      if (ret && typeof ret.then === 'function') saved = !!(await ret);
+      else saved = !!ret;
+      if (!saved && typeof FreeApp.shareFile === 'function') {
+        saved = !!FreeApp.shareFile(pdfName, 'application/pdf', base64);
+      }
+    }
+  } catch (e) {}
+  if (!saved) {
+    try {
+      doc.save(pdfName);
+      saved = true;
+      savedPath = 'Downloads';
+    } catch (e) {
+      saved = downloadBlob(pdfName, new Blob([ab], {type: 'application/pdf'}), 'application/pdf');
+      savedPath = 'Downloads';
+    }
+  }
+  if (saved) {
+    const where = savedPath ? (' مسیر: ' + savedPath) : (' نام فایل: ' + pdfName);
+    toast('PDF متنی ذخیره شد.' + where, 'ok');
+    try {
+      const ban = document.createElement('div');
+      ban.id = 'saveBanner';
+      ban.style.cssText = 'position:fixed;bottom:84px;left:12px;right:12px;max-width:520px;margin:auto;z-index:20;padding:10px 14px;border-radius:12px;background:var(--solid);border:1px solid var(--line);border-right:4px solid var(--ok);font-weight:700';
+      ban.textContent = '✓ PDF ذخیره شد — ' + (savedPath || pdfName);
+      document.getElementById('saveBanner')?.remove();
+      document.body.appendChild(ban);
+      setTimeout(() => ban.remove(), 6000);
+    } catch (e) {}
+  } else {
+    toast('ذخیره PDF انجام نشد.', 'err');
+  }
+  return saved;
+}
+
+async function generatePdfPeople() {
+  const chosen = [...dlg.querySelectorAll('input[name="pdfField"]:checked')].map(x => x.value);
+  const labels = {
+    father:'نام پدر', nid:'کد ملی', phone:'تلفن',
+    group:'گروه و سرگروه', location:'محل استقرار',
+    birth:'تولد', age:'سن',
+    school:'مدرسه', grade:'پایه و رشته', basij:'بسیج', paid:'پرداخت',
+    remaining:'باقیمانده', method:'نحوه پرداخت'
+  };
+  const people = filtered();
+  const val = (p, k) => {
+    const c = costOf(p.id);
+    const g = groupOf(p.groupId);
+    if (k === 'group') return g ? `${g.name}${g.leader ? ' (' + g.leader + ')' : ''}` : '—';
+    if (k === 'location') return g?.location || '—';
+    if (k === 'paid') return c.paid ? 'کامل' : 'ناقص';
+    if (k === 'remaining') return c.paid ? '۰' : formatMoney(remainingOf(p.id));
+    if (k === 'method') return PAY_METHODS[c.method || ''] || '—';
+    if (k === 'grade') return gradeText(p);
+    if (k === 'age') { const a = jalaliAge(p.birth); return a === null ? '—' : fa(a); }
+    if (k === 'birth') return p.birth ? fa(String(p.birth)) : '—';
+    if (k === 'nid') return p.nid ? fa(String(p.nid)) : '—';
+    if (k === 'phone') return p.phone ? String(p.phone) : '—';
+    if (k === 'basij') return p.isBasij ? ('بله' + (p.basijBase ? ' / ' + p.basijBase : '')) : 'خیر';
+    return p[k] || '—';
+  };
+  dlg.close();
+  toast('در حال ساخت PDF متنی…', 'ok');
+  try {
+    const head = ['ردیف', 'نام و نام خانوادگی', ...chosen.map(k => labels[k])];
+    const body = people.map((p, i) => [String(i + 1), fullName(p), ...chosen.map(k => String(val(p, k)))]);
+    const doc = await makeTextPdf({
+      title: ['بسمه الله الرحمن الرحیم', 'لیست معتکفین ' + getJalaliYearNow()],
+      sub: '',
+      head,
+      body,
+      landscape: chosen.length > 4
+    });
+    await savePdfDoc(doc, 'etekaf-people-' + iso(new Date()) + '.pdf');
+  } catch (err) {
+    console.error(err);
+    toast('ساخت PDF متنی ممکن نشد. اتصال اینترنت را برای بارگذاری فونت بررسی کنید.', 'err');
+  }
+}
+
+async function pdfExpenses() {
+  const exp = S.expenses || [];
+  if (!exp.length) return toast('هزینه‌ای برای خروجی وجود ندارد');
+  const total = exp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  toast('در حال ساخت PDF فاکتور…', 'ok');
+  try {
+    const head = ['ردیف', 'موضوع', 'تاریخ', 'توضیح', 'مبلغ (تومان)'];
+    const body = exp.map((e, i) => [
+      String(i + 1),
+      e.title || '',
+      e.date ? jdateFa(e.date + 'T12:00') : '—',
+      e.note || '—',
+      formatMoney(e.amount)
+    ]);
+    const doc = await makeTextPdf({
+      title: 'فاکتور هزینه‌های اعتکاف',
+      sub: 'تعداد ردیف: ' + exp.length + ' · جمع: ' + formatMoney(total) + ' تومان',
+      head,
+      body,
+      landscape: false
+    });
+    const y = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 10 : 40;
+    doc.setFontSize(11);
+    doc.text('جمع کل: ' + formatMoney(total) + ' تومان', doc.internal.pageSize.getWidth() - 10, y, { align: 'right' });
+    await savePdfDoc(doc, 'etekaf-expenses-' + iso(new Date()) + '.pdf');
+  } catch (err) {
+    console.error(err);
+    toast('ساخت PDF ممکن نشد. اتصال اینترنت را بررسی کنید.', 'err');
+  }
+}
+
+function exportData() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type: 'application/json'}));
+  a.download = `etekaf-backup-${iso(new Date())}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  try { localStorage.setItem('lastBackup', JSON.stringify({t: Date.now(), rev: S.rev})); } catch (e) {}
+  render();
+  toast('فایل پشتیبان دانلود شد', 'ok');
+}
+
+function validate(d) {
+  return d && Array.isArray(d.passengers) && Array.isArray(d.log) && d.attendance && typeof d.attendance === 'object';
+}
+
+async function importFile(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (!validate(d)) throw 0;
+    d.passengers.forEach(p => {
+      if (!p.firstName && !p.lastName) {
+        const parts = String(p.name || '').trim().split(/\s+/);
+        p.firstName = parts.shift() || '';
+        p.lastName = parts.join(' ');
+      }
+      delete p.busId; delete p.seat;
+      p.school = p.school || '';
+      p.grade = p.grade || 7;
+      p.field = p.field || '';
+      p.groupId = p.groupId || '';
+      p.birth = p.birth || '';
+      p.isBasij = !!p.isBasij;
+      p.basijBase = p.basijBase || '';
+    });
+    ask('همه اطلاعات فعلی با فایل پشتیبان جایگزین شود؟', async () => {
+      if (await save(s => {
+        Object.assign(s, {
+          passengers: d.passengers,
+          groups: Array.isArray(d.groups) ? d.groups : [],
+          attendance: d.attendance || {},
+          costs: d.costs || {},
+          expenses: d.expenses || [],
+          feeAmount: d.feeAmount || 0,
+          log: d.log || []
+        });
+      }, 'پشتیبان بازیابی شد')) dlg.close();
+    });
+  } catch (e) {
+    toast('فایل پشتیبان معتبر نیست');
+  }
+}
+
+const actions = {
+  go: id => { view = id; F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort:'surname'}; showAdvFilter = false; render(); scrollTo(0, 0); },
+  toggleAdvFilter: () => { showAdvFilter = !showAdvFilter; render(); },
+  clearFilters: () => { F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort: F.sort || 'surname'}; render(); },
+  clearChip: k => { if (k in F) { F[k] = ''; render(); } },
+  theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+  close: () => dlg.close(),
+  editP: id => passengerForm(id),
+  showP: id => details(id),
+  delP: id => ask(`«${fullName(person(id))}» حذف شود؟`, async () => {
+    if (await save(s => {
+      s.passengers = s.passengers.filter(p => p.id !== id);
+      Object.values(s.attendance).forEach(m => delete m[id]);
+      if (s.costs) delete s.costs[id];
+    }, 'معتکف حذف شد')) dlg.close();
+  }),
+  editG: id => groupForm(id),
+  viewGroupMembers: id => viewGroupMembers(id),
+  delG: id => {
+    const g = groupOf(id);
+    if (!g) return;
+    ask(`گروه «${g.name}» حذف شود؟ (اعضای آن حذف نمی‌شوند و بدون گروه خواهند شد)`, async () => {
+      if (await save(s => {
+        s.groups = (s.groups || []).filter(x => x.id !== id);
+        s.passengers.forEach(p => { if (p.groupId === id) p.groupId = ''; });
+      }, 'گروه حذف شد')) dlg.close();
+    });
+  },
+  day: n => {
+    if (+n) {
+      const d = new Date(day + 'T12:00');
+      d.setDate(d.getDate() + +n);
+      day = iso(d);
+    } else day = iso(new Date());
+    render();
+  },
+  allPresent: () => markAllPresent(),
+  allAbsent: () => markAll('a', `${fa(filtered().filter(p => marks()[p.id] !== 'a').length)} نفر غایب ثبت شدند`),
+  clearDay: () => {
+    if (!Object.keys(marks()).length) return toast('برای این روز ثبت‌سازی وجود ندارد', 'ok');
+    ask('همه ثبت‌های حضور و غیاب این روز پاک شود؟', async () => {
+      if (await save(s => { delete s.attendance[day]; }, 'ثبت‌های این روز پاک شد')) dlg.close();
+    });
+  },
+  markP: id => mark(id, 'p'),
+  markA: id => mark(id, 'a'),
+  finTab: id => { financeTab = id; render(); },
+  addExpense: () => expenseForm(''),
+  editExpense: id => expenseForm(id),
+  delExpense: id => ask('این هزینه حذف شود؟', async () => {
+    if (await save(s => { s.expenses = (s.expenses || []).filter(e => e.id !== id); }, 'هزینه حذف شد')) dlg.close();
+  }),
+  pdfExpenses: () => pdfExpenses(),
+  exportPdf: () => pdfOptions(),
+  generatePdf: () => generatePdfPeople(),
+  export: exportData,
+  restoreAuto: () => {
+    const ab = autoBackupInfo();
+    if (!ab) return toast('پشتیبان خودکاری موجود نیست');
+    ask(`اطلاعات فعلی با نسخه خودکار ${jdateFa(ab.t)} جایگزین شود؟`, async () => {
+      if (await save(s => { Object.assign(s, ab.state); }, 'بازیابی اضطراری از نسخه خودکار انجام شد')) dlg.close();
+    });
+  },
+  forceDl: () => {
+    if (window.__reportHtml) downloadBlob(window.__reportName || 'report.html', window.__reportHtml, 'text/html;charset=utf-8');
+    dlg.close();
+    toast('در حال دانلود…', 'ok');
+  }
+};
+
+function markAll(v, msg) {
+  const ids = filtered().map(p => p.id).filter(id => marks()[id] !== v);
+  if (!ids.length) return toast('همه افراد این فهرست قبلاً ثبت شده‌اند', 'ok');
+  save(s => {
+    const m = s.attendance[day] || (s.attendance[day] = {});
+    ids.forEach(id => { m[id] = v; });
+  }, msg);
+}
+
+function markAllPresent() {
+  markAll('p', `${fa(filtered().filter(p => !marks()[p.id]).length)} نفر حاضر ثبت شدند`);
+}
+
+function backupNotice() {
+  if (!S.passengers.length) return '';
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem('lastBackup')); } catch (e) {}
+  const days = last ? Math.floor((Date.now() - last.t) / 864e5) : null;
+  if (last && (days < 3 || last.rev === S.rev)) return '';
+  return `<div class="card" role="status" style="border:1.5px solid var(--amb);margin-bottom:10px">
+    <b>${last ? `${fa(days)} روز است پشتیبان نگرفته‌اید` : 'هنوز پشتیبان نگرفته‌اید'}</b>
+    <p style="font-size:.86rem;margin:4px 0 8px">اطلاعات فقط در همین مرورگر ذخیره می‌شود.</p>
+    ${btn('export', 'دریافت فایل پشتیبان', '', 'pri')}
+  </div>`;
+}
+
+function autoBackup() {
+  try { localStorage.setItem('autoBackup', JSON.stringify({t: Date.now(), rev: S.rev, state: S})); } catch (e) {}
+}
+
+function autoBackupInfo() {
+  try {
+    const d = JSON.parse(localStorage.getItem('autoBackup'));
+    if (d && d.state && Array.isArray(d.state.passengers)) return d;
+  } catch (e) {}
+  return null;
+}
+
+function mark(id, v) {
+  const clear = marks()[id] === v;
+  save(s => {
+    const m = s.attendance[day] || (s.attendance[day] = {});
+    if (clear) delete m[id];
+    else m[id] = v;
+  }, `${fullName(person(id))}: ${clear ? 'وضعیت پاک شد' : v === 'p' ? 'حاضر' : 'غایب'}`);
+}
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('theme', t); } catch (e) {}
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (b) actions[b.dataset.a]?.(b.dataset.id);
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'pf') submit(e.target);
+  if (e.target.id === 'gf') submitGroup(e.target);
+  if (e.target.id === 'ef') submitExpense(e.target);
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { F.q = t.value; list(); }
+  if (t.dataset.f && (t.tagName === 'INPUT' || t.tagName === 'SELECT')) {
+    F[t.dataset.f] = t.value;
+    list();
+  }
+  if (t.id === 'financeQ') {
+    const q = norm(t.value);
+    document.querySelectorAll('.finance-person').forEach(x => x.hidden = !x.dataset.name.includes(q));
+  }
+  if (t.id === 'feeBase' || t.classList.contains('money-input')) {
+    const raw = parseMoney(t.value);
+    const cur = t.selectionStart;
+    const oldLen = t.value.length;
+    t.value = formatMoney(raw);
+    const diff = t.value.length - oldLen;
+    try { t.setSelectionRange(Math.max(0, (cur || 0) + diff), Math.max(0, (cur || 0) + diff)); } catch (err) {}
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'feeBase') {
+    const n = parseMoney(t.value);
+    t.value = formatMoney(n);
+    save(s => { s.feeAmount = n; }, 'هزینه پایه به‌روزرسانی شد');
+  }
+  if (t.dataset.paid) {
+    const id = t.dataset.paid;
+    save(s => {
+      s.costs = s.costs || {};
+      s.costs[id] = s.costs[id] || {};
+      s.costs[id].paid = t.checked;
+      if (t.checked) s.costs[id].remaining = 0;
+      else s.costs[id].remaining = Number(s.feeAmount || 0);
+    }, t.checked ? 'وضعیت پرداخت ثبت شد' : 'تسویه لغو شد؛ باقیمانده به مبلغ پایه برگشت');
+  }
+  if (t.dataset.remaining) {
+    const id = t.dataset.remaining;
+    const n = parseMoney(t.value);
+    t.value = formatMoney(n);
+    save(s => {
+      s.costs = s.costs || {};
+      s.costs[id] = s.costs[id] || {};
+      s.costs[id].remaining = n;
+      if (n === 0) s.costs[id].paid = true;
+      else s.costs[id].paid = false;
+      delete s.costs[id].diff;
+    }, 'باقیمانده پرداخت ذخیره شد');
+  }
+  if (t.dataset.method) {
+    const id = t.dataset.method;
+    save(s => {
+      s.costs = s.costs || {};
+      s.costs[id] = s.costs[id] || {};
+      s.costs[id].method = t.value;
+    }, 'نحوه پرداخت ثبت شد');
+  }
+  if (t.dataset.f) { F[t.dataset.f] = t.value; render(); }
+  if (t.id === 'imp' && t.files[0]) { importFile(t.files[0]); t.value = ''; }
+});
+
+dlg.addEventListener('close', () => { document.body.append(T); });
+
+(async () => {
+  let t;
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  setTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  $('#today').textContent = jdateFa(Date.now());
+  try {
+    db = await openDB();
+    S = (await load()) || S;
+    S.groups = S.groups || [];
+    S.costs = S.costs || {};
+    S.expenses = S.expenses || [];
+    S.feeAmount = Number(S.feeAmount || 0);
+    S.passengers = (S.passengers || []).map(p => {
+      if (!p.firstName && !p.lastName) {
+        const parts = String(p.name || '').trim().split(/\s+/);
+        p.firstName = parts.shift() || '';
+        p.lastName = parts.join(' ');
+      }
+      delete p.busId; delete p.seat;
+      p.school = p.school || '';
+      p.grade = p.grade || 7;
+      p.field = p.field || '';
+      p.groupId = p.groupId || '';
+      p.birth = p.birth || '';
+      p.isBasij = !!p.isBasij;
+      p.basijBase = p.basijBase || '';
+      return p;
+    });
+    Object.keys(S.costs).forEach(id => {
+      const c = S.costs[id];
+      if (c.remaining == null && c.diff != null) {
+        c.remaining = Math.max(0, -Number(c.diff) || 0);
+        delete c.diff;
+      }
+    });
+    delete S.buses;
+    navigator.storage?.persist?.().catch(() => {});
+    render();
+  } catch (e) {
+    db = null;
+    app.innerHTML = empty('پایگاه داده باز نشد. در Chrome یا Firefox و خارج از حالت ناشناس باز کنید.');
+  }
+})();
+</script>
+</body>
+</html>
