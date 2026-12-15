@@ -609,7 +609,7 @@ function ask(text, fn) {
 }
 const svg = i => `<svg><use href="#${i}"/></svg>`;
 const icon = (a, id) => {
-  const i = /^addMember/.test(a) ? 'plus' : /^edit/.test(a) ? (id ? 'edit' : 'plus') : /^del/.test(a) ? 'trash' : /pdf|export|print/.test(a) ? 'file' : '';
+  const i = /^addToGroup/.test(a) ? 'plus' : /^edit/.test(a) ? (id ? 'edit' : 'plus') : /^del/.test(a) ? 'trash' : /pdf|export|print/.test(a) ? 'file' : '';
   return i ? svg(i) : '';
 };
 function fail(f, name, msg) {
@@ -1043,18 +1043,36 @@ function viewGroupMembers(id) {
   const members = S.passengers.filter(p => p.groupId === id);
   modal(`<div class="row" style="justify-content:space-between;margin-bottom:4px">
       <h2 style="margin:0">${esc(g.name)}</h2>
-      ${btn('addMemberToGroup', 'افزودن عضو', id, 'pri')}
+      ${btn('addToGroup', 'افزودن عضو', id, 'pri')}
     </div>
     <p><small>سرگروه:</small> <b>${esc(g.leader || '—')}</b> · <small>محل استقرار:</small> <b>${esc(g.location || '—')}</b></p>
     <div style="margin-top:10px;max-height:50vh;overflow:auto">
       ${members.length ? members.map((p, idx) => `<div style="padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
         <span>${fa(idx + 1)}. <b>${esc(fullName(p))}</b> <small>(${esc(p.school || '—')})</small></span>
         ${btn('showP', 'جزئیات', p.id)}
-      </div>`).join('') : '<small>هنوز معتکفی در این گروه قرار نگرفته است. با دکمه «افزودن عضو» اولین نفر را ثبت کنید.</small>'}
+      </div>`).join('') : '<small>هنوز معتکفی در این گروه قرار نگرفته است. با دکمه «افزودن عضو» از بین ثبت‌نام‌شدگان اضافه کنید.</small>'}
     </div>`);
 }
 
-function passengerForm(id, presetGroupId) {
+function addToGroupPicker(gid) {
+  const g = groupOf(gid);
+  if (!g) return;
+  const candidates = S.passengers.filter(p => p.groupId !== gid);
+  modal(`<h2>افزودن عضو به «${esc(g.name)}»</h2>
+    <p><small>از بین معتکفین ثبت‌شده انتخاب کنید. اگر فرد در گروه دیگری باشد، به این گروه منتقل می‌شود.</small></p>
+    <input id="gaddQ" placeholder="جستجوی نام یا کد ملی…">
+    <div style="margin-top:10px;max-height:50vh;overflow:auto">
+      ${candidates.length ? candidates.map(p => {
+        const og = groupOf(p.groupId);
+        return `<div class="gadd-row" data-name="${esc(norm(fullName(p) + ' ' + (p.nid || '')))}" style="padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span style="min-width:0"><b>${esc(fullName(p))}</b> <small>${og ? '· گروه فعلی: ' + esc(og.name) : '· بدون گروه'}</small></span>
+          ${btn('assignToGroup', 'افزودن', gid + '|' + p.id, 'pri')}
+        </div>`;
+      }).join('') : '<small>معتکفی برای افزودن وجود ندارد.</small>'}
+    </div>`);
+}
+
+function passengerForm(id) {
   const p = person(id) || {};
   const legacy = String(p.name || '').trim().split(/\s+/);
   const firstName = p.firstName ?? legacy.shift() ?? '';
@@ -1064,7 +1082,6 @@ function passengerForm(id, presetGroupId) {
   const yearNow = getJalaliYearNow();
   const years = Array.from({length: 35}, (_, i) => yearNow - 5 - i);
   const groupOpts = (S.groups || []).map(g => [g.id, `${g.name}${g.leader ? ' — سرگروه: ' + g.leader : ''}${g.location ? ' (' + g.location + ')' : ''}`]);
-  const groupVal = p.groupId || (id ? '' : presetGroupId) || '';
 
   modal(`<h2>${id ? 'ویرایش اطلاعات معتکف' : 'ثبت معتکف جدید'}</h2>
   <form novalidate id="pf" data-id="${esc(id || '')}">
@@ -1076,7 +1093,7 @@ function passengerForm(id, presetGroupId) {
     ${input('school', 'مدرسه', p.school || '')}
 
     <label>گروه و محل استقرار (اختیاری)
-      <select name="groupId">${opts(groupOpts, groupVal, 'بدون گروه')}</select>
+      <select name="groupId">${opts(groupOpts, p.groupId || '', 'بدون گروه')}</select>
     </label>
 
     <label>پایه تحصیلی
@@ -1617,7 +1634,16 @@ const actions = {
   }),
   editG: id => groupForm(id),
   viewGroupMembers: id => viewGroupMembers(id),
-  addMemberToGroup: id => { if (groupOf(id)) passengerForm('', id); },
+  addToGroup: id => addToGroupPicker(id),
+  assignToGroup: v => {
+    const [gid, pid] = String(v).split('|');
+    const g = groupOf(gid), p = person(pid);
+    if (!g || !p) return;
+    save(s => {
+      const q = s.passengers.find(x => x.id === pid);
+      if (q) q.groupId = gid;
+    }, `${fullName(p)} به گروه «${g.name}» اضافه شد`).then(ok => { if (ok) addToGroupPicker(gid); });
+  },
   delG: id => {
     const g = groupOf(id);
     if (!g) return;
@@ -1744,6 +1770,10 @@ document.addEventListener('input', e => {
   if (t.id === 'financeQ') {
     const q = norm(t.value);
     document.querySelectorAll('.finance-person').forEach(x => x.hidden = !x.dataset.name.includes(q));
+  }
+  if (t.id === 'gaddQ') {
+    const q = norm(t.value);
+    document.querySelectorAll('.gadd-row').forEach(x => x.hidden = !x.dataset.name.includes(q));
   }
   if (t.id === 'feeBase' || t.classList.contains('money-input')) {
     const raw = parseMoney(t.value);
