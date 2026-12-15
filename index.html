@@ -363,6 +363,20 @@ form label>input,form label>select,form label>textarea{width:100%;margin-top:3px
 .frm-foot button{min-width:118px}
 @media(max-width:480px){.frm-grid{grid-template-columns:1fr}}
 
+.csel{position:relative}
+.csel-btn{width:100%;justify-content:space-between;text-align:right;min-height:38px;background:var(--solid)}
+.csel-btn .csel-chev{width:16px;height:16px;flex:none;color:var(--mut);transition:transform .15s}
+.csel.open .csel-chev{transform:rotate(180deg)}
+.csel.open .csel-btn{border-color:var(--pri)}
+.csel-list{position:absolute;top:calc(100% + 4px);right:0;left:0;z-index:6;background:var(--solid);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #00000040;max-height:240px;overflow:auto;padding:4px;animation:in .12s}
+.csel-opt{padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.86rem}
+.csel-opt:hover{background:var(--soft)}
+.csel-opt.sel{color:var(--pri);font-weight:700;background:var(--soft)}
+
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px;margin-top:3px}
+.seg-btn{flex:1;border:0;background:none;border-radius:8px;font-weight:700;min-height:32px;padding:4px 10px}
+.seg-btn.act{background:var(--pri);color:var(--on)}
+
 .birth-panel{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .birth-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}
 .birth-heading b{font-size:.9rem}.birth-heading small{font-size:.74rem;color:var(--mut);display:block}
@@ -511,6 +525,7 @@ form label>input,form label>select,form label>textarea{width:100%;margin-top:3px
 <symbol id="file" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></symbol>
 <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></symbol>
 <symbol id="report" viewBox="0 0 24 24"><path d="M4 20v-7M10 20V4M16 20v-10M2 20h20"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 </svg>
 <header>
   <div><h1 id="brand">سامانه مدیریت اعتکاف</h1><small id="today"></small></div>
@@ -599,7 +614,7 @@ const PAY_METHODS = {card: 'کارت‌به‌کارت', cash: 'نقد', pos: '�
 
 let S = {rev:0, passengers:[], groups:[], attendance:{}, costs:{}, expenses:[], feeAmount:0, settings:{orgName:'', periodName:''}, log:[]};
 let db, view = 'home', financeTab = 'people', day = iso(new Date());
-let F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort:'surname'};
+let F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', role:'', sort:'surname'};
 let showAdvFilter = false;
 
 let saveChain = Promise.resolve(true);
@@ -694,6 +709,19 @@ const btn = (a, label, id = '', cls = '') =>
 const opts = (list, val, all) =>
   (all ? `<option value="">${all}</option>` : '') +
   list.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+const csel = (name, list, val, placeholder) => {
+  const cur = list.find(([v]) => String(v) === String(val));
+  return `<div class="csel" data-csel="${esc(name)}">
+    <button type="button" class="csel-btn">
+      <span class="csel-val">${esc(cur ? cur[1] : (placeholder || 'انتخاب کنید'))}</span>
+      <svg class="csel-chev"><use href="#chev"/></svg>
+    </button>
+    <div class="csel-list" hidden>${list.map(([v, l]) =>
+      `<div class="csel-opt ${String(v) === String(val) ? 'sel' : ''}" data-v="${esc(v)}">${esc(l)}</div>`).join('')}</div>
+    <input type="hidden" name="${esc(name)}" value="${esc(val ?? '')}">
+  </div>`;
+};
 const empty = t => `<div class="card"><small>${t}</small></div>`;
 const stats = a => `<div class="stats">${a.map(([l, v]) =>
   `<div class="card"><span class="tile"><svg><use href="#${/حاضر|غایب|ثبت/.test(l) ? 'check' : /هزینه|تومان|مانده|پرداخت/.test(l) ? 'file' : /گروه/.test(l) ? 'layers' : 'users'}"/></svg></span><div><b>${typeof v === 'number' ? fa(v) : esc(v)}</b><small>${l}</small></div></div>`
@@ -735,6 +763,7 @@ function filtered() {
     if (F.paid === 'yes' && !c.paid) return false;
     if (F.paid === 'no' && c.paid) return false;
     if (F.method && (c.method || '') !== F.method) return false;
+    if (F.role && (p.role || 'student') !== F.role) return false;
     return true;
   });
   list.sort((a, b) => {
@@ -776,6 +805,7 @@ function activeFilterChips() {
   add('basij', 'بسیج', F.basij === 'yes' ? 'بسیجی' : F.basij === 'no' ? 'غیربسیجی' : '');
   add('paid', 'پرداخت', F.paid === 'yes' ? 'کامل' : F.paid === 'no' ? 'ناقص' : '');
   add('method', 'نحوه پرداخت', PAY_METHODS[F.method] || '');
+  add('role', 'نوع', F.role === 'student' ? 'دانش‌آموز' : F.role === 'staff' ? 'کادر' : '');
   return chips;
 }
 
@@ -810,6 +840,7 @@ function filters() {
         <label>بسیج<select data-f="basij">${opts([['yes','بسیجی'],['no','غیربسیجی']], F.basij, 'همه')}</select></label>
         <label>وضعیت پرداخت<select data-f="paid">${opts([['yes','پرداخت کامل'],['no','ناقص / بدهکار']], F.paid, 'همه')}</select></label>
         <label>نحوه پرداخت<select data-f="method">${opts(Object.entries(PAY_METHODS).filter(([k])=>k), F.method, 'همه')}</select></label>
+        <label>نوع فرد<select data-f="role">${opts([['student','دانش‌آموز'],['staff','کادر']], F.role, 'همه')}</select></label>
       </div>
     </div>` : ''}`;
 }
@@ -829,6 +860,7 @@ const views = {
     </div>` +
     stats([
       ['کل معتکفین', people],
+      ['کادر همراه', S.passengers.filter(p => p.role === 'staff').length],
       ['تعداد گروه‌ها', groupsCount],
       ['پرداخت کامل', paid],
       ['باقی‌مانده پرداخت', people - paid],
@@ -839,8 +871,10 @@ const views = {
   },
 
   people() {
+    const tab = (v, t) => `<button type="button" data-a="roleTab" data-id="${v}" class="${(F.role || '') === v ? 'act' : ''}">${t}</button>`;
     return `<h2>فهرست معتکفین</h2>
       <p class="row" style="margin-bottom:8px">${btn('editP', 'افزودن معتکف', '', 'pri')}</p>
+      <div class="tabs">${tab('', 'همه')}${tab('student', 'دانش‌آموز')}${tab('staff', 'کادر')}</div>
       ${filters()}
       <div id="list" class="grid"></div>`;
   },
@@ -1019,6 +1053,7 @@ function list() {
     const age = jalaliAge(p.birth);
     const g = groupOf(p.groupId);
     const metaParts = [
+      p.role === 'staff' ? 'عضو کادر' : '',
       p.school,
       gradeText(p),
       age !== null ? fa(age) + ' ساله' : ''
@@ -1032,6 +1067,7 @@ function list() {
             <b>${esc(fullName(p))}</b>
             <div style="display:flex;gap:4px;flex-shrink:0">
               ${g ? `<span class="badge" title="${esc(g.location || '')}">${esc(g.name)}</span>` : ''}
+              ${p.role === 'staff' ? `<span class="badge warn">کادر</span>` : ''}
               ${p.isBasij ? `<span class="badge ok">بسیج</span>` : ''}
             </div>
           </div>
@@ -1187,8 +1223,18 @@ function passengerForm(id) {
   <p class="frm-sub">فیلدهای ستاره‌دار اجباری هستند.</p>
   <form novalidate id="pf" data-id="${esc(id || '')}">
     <div class="frm-sec">
+      <b>${svg('users')} نوع فرد</b>
+      <small>دانش‌آموز معتکف یا عضو کادر همراه برنامه</small>
+      <div class="seg">
+        <button type="button" class="seg-btn ${p.role !== 'staff' ? 'act' : ''}" data-seg="student">دانش‌آموز</button>
+        <button type="button" class="seg-btn ${p.role === 'staff' ? 'act' : ''}" data-seg="staff">کادر</button>
+      </div>
+      <input type="hidden" name="role" value="${p.role === 'staff' ? 'staff' : 'student'}">
+    </div>
+
+    <div class="frm-sec">
       <b>${svg('users')} اطلاعات شخصی</b>
-      <small>مشخصات هویتی معتکف</small>
+      <small>مشخصات هویتی</small>
       <div class="frm-grid">
         <label>نام <i class="req" title="اجباری">*</i>
           <input name="firstName" value="${esc(firstName)}">
@@ -1208,7 +1254,7 @@ function passengerForm(id) {
       </div>
     </div>
 
-    <div class="frm-sec">
+    <div class="frm-sec" id="studentOnly" ${p.role === 'staff' ? 'hidden' : ''}>
       <b>${svg('file')} تحصیلات</b>
       <small>مدرسه و پایه تحصیلی معتکف</small>
       <div class="frm-grid">
@@ -1216,20 +1262,20 @@ function passengerForm(id) {
           <input name="school" value="${esc(p.school || '')}" placeholder="نام مدرسه">
         </label>
         <label>پایه تحصیلی
-          <select name="grade" id="gradeSel">${opts(Object.entries(GRADES), grade)}</select>
+          ${csel('grade', Object.entries(GRADES), grade)}
         </label>
         <label id="fieldWrap" ${grade < 10 ? 'hidden' : ''}>رشته
-          <select name="field">${opts(FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}</select>
+          ${csel('field', FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}
         </label>
       </div>
     </div>
 
     <div class="frm-sec">
       <b>${svg('layers')} گروه و محل استقرار (اختیاری)</b>
-      <small>حلقه‌ای که معتکف در آن قرار می‌گیرد</small>
+      <small>حلقه‌ای که در آن قرار می‌گیرد</small>
       <div class="frm-grid">
         <label class="full">گروه
-          <select name="groupId">${opts(groupOpts, p.groupId || '', 'بدون گروه')}</select>
+          ${csel('groupId', [['', 'بدون گروه'], ...groupOpts], p.groupId || '')}
         </label>
       </div>
     </div>
@@ -1256,10 +1302,7 @@ function passengerForm(id) {
           <datalist id="dayList">${Array.from({length:31},(_,i)=>`<option value="${i+1}">`).join('')}</datalist>
         </label>
         <label class="date-field"><span>ماه</span>
-          <select name="m">
-            <option value="">ماه</option>
-            ${MONTHS.map((name, i) => `<option value="${i+1}" ${String(bm)===String(i+1)?'selected':''}>${fa(i+1)} — ${name}</option>`).join('')}
-          </select>
+          ${csel('m', MONTHS.map((name, i) => [i + 1, fa(i + 1) + ' — ' + name]), bm || '', 'ماه')}
         </label>
         <label class="date-field"><span>سال</span>
           <input name="y" type="number" min="1300" max="1500" inputmode="numeric" value="${by || ''}" list="yearList" placeholder="مثلاً ۱۳۸۵">
@@ -1295,6 +1338,13 @@ function passengerForm(id) {
   form.elements.isBasij.addEventListener('change', () => {
     form.querySelector('#basijWrap').hidden = !form.elements.isBasij.checked;
   });
+  const roleInp = form.querySelector('input[name="role"]');
+  form.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+    roleInp.value = b.dataset.seg;
+    form.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('act', x === b));
+    const so = form.querySelector('#studentOnly');
+    if (so) so.hidden = b.dataset.seg === 'staff';
+  }));
   updateAge();
 }
 
@@ -1308,9 +1358,10 @@ async function submit(f) {
   for (const [k, t] of [
     ['firstName', 'نام را وارد کنید'],
     ['lastName', 'نام خانوادگی را وارد کنید'],
-    ['father', 'نام پدر را وارد کنید'],
-    ['school', 'نام مدرسه را وارد کنید']
+    ['father', 'نام پدر را وارد کنید']
   ]) if (!v[k]) return fail(f, k, t);
+  v.role = v.role === 'staff' ? 'staff' : 'student';
+  if (v.role !== 'staff' && !v.school) return fail(f, 'school', 'نام مدرسه را وارد کنید');
 
   v.nid = en(v.nid);
   v.phone = en(v.phone);
@@ -1324,8 +1375,13 @@ async function submit(f) {
   if (m < 1 || m > 12) return fail(f, 'm', 'ماه نامعتبر است');
   if (d < 1 || d > daysInMonth(m, y)) return fail(f, 'd', 'روز با ماه انتخاب‌شده سازگار نیست');
   v.birth = `${y}/${m}/${d}`;
-  v.grade = +v.grade;
-  v.field = v.grade >= 10 ? (v.field || '') : '';
+  if (v.role === 'student') {
+    v.grade = +v.grade;
+    v.field = v.grade >= 10 ? (v.field || '') : '';
+  } else {
+    v.grade = '';
+    v.field = '';
+  }
   v.groupId = v.groupId || '';
   v.isBasij = !!f.elements.isBasij.checked;
   v.basijBase = v.isBasij ? (v.basijBase || '') : '';
@@ -1350,6 +1406,7 @@ function details(id) {
     ${[
       ['نام', p.firstName],
       ['نام خانوادگی', p.lastName],
+      ['نوع', p.role === 'staff' ? 'کادر' : 'دانش‌آموز'],
       ['نام پدر', p.father],
       ['کد ملی', fa(p.nid)],
       ['تلفن', p.phone ? fa(p.phone) : '—'],
@@ -1410,7 +1467,7 @@ function pdfOptions() {
     ['group', 'گروه / سرگروه'], ['location', 'محل استقرار'],
     ['birth', 'تاریخ تولد'], ['age', 'سن'], ['school', 'مدرسه'],
     ['grade', 'پایه و رشته'], ['basij', 'بسیج / پایگاه'],
-    ['paid', 'وضعیت پرداخت'], ['remaining', 'باقیمانده'], ['method', 'نحوه پرداخت']
+    ['paid', 'وضعیت پرداخت'], ['remaining', 'باقیمانده'], ['method', 'نحوه پرداخت'], ['role', 'نوع (دانش‌آموز/کادر)']
   ];
   modal(`<h2>ستون‌های خروجی PDF معتکفین</h2>
     <p><small>نام و نام خانوادگی همیشه درج می‌شود.</small></p>
@@ -1636,7 +1693,7 @@ async function generatePdfPeople() {
     group:'گروه و سرگروه', location:'محل استقرار',
     birth:'تولد', age:'سن',
     school:'مدرسه', grade:'پایه و رشته', basij:'بسیج', paid:'پرداخت',
-    remaining:'باقیمانده', method:'نحوه پرداخت'
+    remaining:'باقیمانده', method:'نحوه پرداخت', role:'نوع'
   };
   const people = filtered();
   const val = (p, k) => {
@@ -1653,6 +1710,7 @@ async function generatePdfPeople() {
     if (k === 'nid') return p.nid ? fa(String(p.nid)) : '—';
     if (k === 'phone') return p.phone ? String(p.phone) : '—';
     if (k === 'basij') return p.isBasij ? ('بله' + (p.basijBase ? ' / ' + p.basijBase : '')) : 'خیر';
+    if (k === 'role') return p.role === 'staff' ? 'کادر' : 'دانش‌آموز';
     return p[k] || '—';
   };
   dlg.close();
@@ -1738,6 +1796,7 @@ async function importFile(file) {
       p.groupId = p.groupId || '';
       p.birth = p.birth || '';
       p.isBasij = !!p.isBasij;
+      p.role = p.role === 'staff' ? 'staff' : 'student';
       p.basijBase = p.basijBase || '';
     });
     ask('همه اطلاعات فعلی با فایل پشتیبان جایگزین شود؟', async () => {
@@ -1768,9 +1827,9 @@ const actions = {
   },
   fabAddP: () => { const m = $('#fabMenu'); if (m) m.hidden = true; actions.editP(''); },
   fabAddG: () => { const m = $('#fabMenu'); if (m) m.hidden = true; actions.editG(''); },
-  go: id => { view = id; F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort:'surname'}; showAdvFilter = false; const fm = $('#fabMenu'); if (fm) fm.hidden = true; render(); scrollTo(0, 0); },
+  go: id => { view = id; F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', role:'', sort:'surname'}; showAdvFilter = false; const fm = $('#fabMenu'); if (fm) fm.hidden = true; render(); scrollTo(0, 0); },
   toggleAdvFilter: () => { showAdvFilter = !showAdvFilter; render(); },
-  clearFilters: () => { F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort: F.sort || 'surname'}; render(); },
+  clearFilters: () => { F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', role:'', sort: F.sort || 'surname'}; render(); },
   clearChip: k => { if (k in F) { F[k] = ''; render(); } },
   theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
   close: () => dlg.close(),
@@ -1824,6 +1883,7 @@ const actions = {
   markP: id => mark(id, 'p'),
   markA: id => mark(id, 'a'),
   finTab: id => { financeTab = id; render(); },
+  roleTab: v => { F.role = v; render(); },
   addExpense: () => expenseForm(''),
   editExpense: id => expenseForm(id),
   delExpense: id => ask('این هزینه حذف شود؟', async () => {
@@ -1989,6 +2049,31 @@ document.addEventListener('change', e => {
 
 dlg.addEventListener('close', () => { document.body.append(T); });
 
+dlg.addEventListener('click', e => {
+  const opt = e.target.closest('.csel-opt');
+  if (opt) {
+    const c = opt.closest('.csel');
+    const inp = c.querySelector('input[type="hidden"]');
+    const list = c.querySelector('.csel-list');
+    inp.value = opt.dataset.v;
+    c.querySelector('.csel-val').textContent = opt.textContent;
+    list.querySelectorAll('.csel-opt').forEach(o => o.classList.toggle('sel', o === opt));
+    list.hidden = true;
+    c.classList.remove('open');
+    inp.dispatchEvent(new Event('change', {bubbles: true}));
+    return;
+  }
+  const btn = e.target.closest('.csel-btn');
+  if (btn) {
+    const c = btn.closest('.csel');
+    const open = c.classList.toggle('open');
+    c.querySelector('.csel-list').hidden = !open;
+    return;
+  }
+  dlg.querySelectorAll('.csel-list').forEach(l => { l.hidden = true; });
+  dlg.querySelectorAll('.csel.open').forEach(c => c.classList.remove('open'));
+});
+
 (async () => {
   let t;
   try { t = localStorage.getItem('theme'); } catch (e) {}
@@ -2015,6 +2100,7 @@ dlg.addEventListener('close', () => { document.body.append(T); });
       p.groupId = p.groupId || '';
       p.birth = p.birth || '';
       p.isBasij = !!p.isBasij;
+      p.role = p.role === 'staff' ? 'staff' : 'student';
       p.basijBase = p.basijBase || '';
       return p;
     });
