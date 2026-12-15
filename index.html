@@ -571,13 +571,7 @@ function jalaliAge(birth) {
 }
 
 function validNid(nid) {
-  if (!/^\d{10}$/.test(nid)) return false;
-  if (/^(\d)\1{9}$/.test(nid)) return false;
-  const check = +nid[9];
-  let sum = 0;
-  for (let i = 0; i < 9; i++) sum += +nid[i] * (10 - i);
-  const r = sum % 11;
-  return (r < 2 && check === r) || (r >= 2 && check === 11 - r);
+  return /^\d{10}$/.test(nid);
 }
 
 function formatMoney(n) {
@@ -608,7 +602,14 @@ function jdateFa(d) {
   }
 }
 
-const GRADES = {7:'هفتم', 8:'هشتم', 9:'نهم', 10:'دهم', 11:'یازدهم', 12:'دوازدهم'};
+const GRADES = {1:'اول دبستان', 2:'دوم دبستان', 3:'سوم دبستان', 4:'چهارم دبستان', 5:'پنجم دبستان', 6:'ششم دبستان', 7:'هفتم', 8:'هشتم', 9:'نهم', 10:'دهم', 11:'یازدهم', 12:'دوازدهم'};
+
+function parseGrade(s) {
+  const t = en(String(s || '')).trim();
+  if (/^\d+$/.test(t)) return +t;
+  const found = Object.entries(GRADES).find(([, l]) => l === t || (t.length > 1 && t.includes(l)));
+  return found ? +found[0] : NaN;
+}
 const FIELDS = ['ریاضی فیزیک', 'علوم تجربی', 'علوم انسانی', 'فنی و حرفه‌ای', 'کاردانش'];
 const PAY_METHODS = {card: 'کارت‌به‌کارت', cash: 'نقد', pos: 'کارتخوان', '': '—'};
 
@@ -1259,10 +1260,14 @@ function passengerForm(id) {
       <small>مدرسه و پایه تحصیلی معتکف</small>
       <div class="frm-grid">
         <label class="full">مدرسه <i class="req" title="اجباری">*</i>
-          <input name="school" value="${esc(p.school || '')}" placeholder="نام مدرسه">
+          <input name="school" value="${esc(p.school || '')}" placeholder="نام مدرسه" list="schoolList">
+          <datalist id="schoolList">${schoolList().map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+          <small style="color:var(--mut);font-size:.72rem">مدرسه‌های ثبت‌شده قبلی هنگام تایپ پیشنهاد می‌شوند</small>
         </label>
-        <label>پایه تحصیلی
-          ${csel('grade', Object.entries(GRADES), grade)}
+        <label>پایه تحصیلی <i class="req" title="اجباری">*</i>
+          <input name="grade" inputmode="numeric" class="digit-input" list="gradeList" placeholder="مثلاً ۷" value="${p.role === 'staff' ? '' : esc(String(p.grade || 7))}">
+          <datalist id="gradeList">${Object.entries(GRADES).map(([n, l]) => `<option value="${n}">${l}</option>`).join('')}</datalist>
+          <small id="gradeHint" style="color:var(--pri);font-size:.72rem;font-weight:700"></small>
         </label>
         <label id="fieldWrap" ${grade < 10 ? 'hidden' : ''}>رشته
           ${csel('field', FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}
@@ -1332,9 +1337,15 @@ function passengerForm(id) {
   };
   form.querySelectorAll('[name="d"],[name="m"],[name="y"]').forEach(x => x.addEventListener('input', updateAge));
   form.querySelectorAll('[name="d"],[name="m"],[name="y"]').forEach(x => x.addEventListener('change', updateAge));
-  form.elements.grade.addEventListener('change', () => {
-    form.querySelector('#fieldWrap').hidden = +form.elements.grade.value < 10;
-  });
+  const syncField = () => {
+    const g = parseGrade(form.elements.grade.value);
+    const fw = form.querySelector('#fieldWrap');
+    if (fw) fw.hidden = !(g >= 10 && g <= 12);
+    const hint = form.querySelector('#gradeHint');
+    if (hint) hint.textContent = GRADES[g] ? 'پایه ' + GRADES[g] : (form.elements.grade.value.trim() ? 'پایه معتبر: ۱ تا ۱۲' : '');
+  };
+  form.elements.grade.addEventListener('input', syncField);
+  form.elements.grade.addEventListener('change', syncField);
   form.elements.isBasij.addEventListener('change', () => {
     form.querySelector('#basijWrap').hidden = !form.elements.isBasij.checked;
   });
@@ -1365,7 +1376,7 @@ async function submit(f) {
 
   v.nid = en(v.nid);
   v.phone = en(v.phone);
-  if (!validNid(v.nid)) return fail(f, 'nid', 'کد ملی معتبر نیست');
+  if (!validNid(v.nid)) return fail(f, 'nid', 'کد ملی باید ۱۰ رقم باشد');
   if (S.passengers.some(p => p.nid === v.nid && p.id !== id)) return fail(f, 'nid', 'این کد ملی قبلاً ثبت شده است');
   if (v.phone && !/^\+?\d{8,14}$/.test(v.phone)) return fail(f, 'phone', 'شماره تلفن معتبر نیست');
 
@@ -1376,7 +1387,8 @@ async function submit(f) {
   if (d < 1 || d > daysInMonth(m, y)) return fail(f, 'd', 'روز با ماه انتخاب‌شده سازگار نیست');
   v.birth = `${y}/${m}/${d}`;
   if (v.role === 'student') {
-    v.grade = +v.grade;
+    v.grade = parseGrade(v.grade);
+    if (!(v.grade >= 1 && v.grade <= 12)) return fail(f, 'grade', 'پایه تحصیلی را ۱ تا ۱۲ انتخاب کنید');
     v.field = v.grade >= 10 ? (v.field || '') : '';
   } else {
     v.grade = '';
