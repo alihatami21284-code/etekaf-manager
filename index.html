@@ -424,6 +424,55 @@ form label>input,form label>select,form label>textarea{width:100%;margin-top:3px
 .grp-meta{font-size:.82rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:10px}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#fab{
+  position:fixed;
+  bottom:86px;
+  left:14px;
+  z-index:3;
+  width:56px;
+  height:56px;
+  min-height:0;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:var(--pri);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  box-shadow:0 6px 18px #0d6e5e55;
+  transition:background .15s,transform .15s;
+}
+#fab:hover{background:var(--pri-2);transform:scale(1.06)}
+#fab svg{width:26px;height:26px}
+#fabMenu{
+  position:fixed;
+  bottom:150px;
+  left:14px;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+}
+#fabMenu button{
+  background:var(--solid);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:.85rem;
+  box-shadow:0 4px 12px #00000026;
+}
+#fabMenu button svg{width:16px;height:16px}
+@media(min-width:860px){
+  #fab{bottom:28px;left:28px}
+  #fabMenu{bottom:92px;left:28px}
+}
+@media(max-width:480px){
+  #fab{bottom:78px;left:10px;width:52px;height:52px}
+  #fabMenu{bottom:136px;left:10px}
+}
 @media(max-width:480px){
   .grid{grid-template-columns:1fr;gap:6px}
   .p-card{padding:8px 10px;gap:5px}
@@ -457,6 +506,11 @@ form label>input,form label>select,form label>textarea{width:100%;margin-top:3px
 </header>
 <main id="app">در حال بارگذاری…</main>
 <nav id="nav"></nav>
+<button id="fab" data-a="fab" aria-label="افزودن"><svg><use href="#plus"/></svg></button>
+<div id="fabMenu" hidden>
+  <button type="button" data-a="fabAddP"><svg><use href="#users"/></svg> افزودن معتکف</button>
+  <button type="button" data-a="fabAddG"><svg><use href="#layers"/></svg> گروه جدید</button>
+</div>
 <dialog id="dlg" aria-label="پنجره گفتگو"></dialog>
 <div id="toast" role="status"></div>
 
@@ -1632,7 +1686,15 @@ async function importFile(file) {
 }
 
 const actions = {
-  go: id => { view = id; F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort:'surname'}; showAdvFilter = false; render(); scrollTo(0, 0); },
+  fab: () => {
+    if (view === 'people') return actions.editP('');
+    if (view === 'groups') return actions.editG('');
+    const m = $('#fabMenu');
+    if (m) m.hidden = !m.hidden;
+  },
+  fabAddP: () => { const m = $('#fabMenu'); if (m) m.hidden = true; actions.editP(''); },
+  fabAddG: () => { const m = $('#fabMenu'); if (m) m.hidden = true; actions.editG(''); },
+  go: id => { view = id; F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort:'surname'}; showAdvFilter = false; const fm = $('#fabMenu'); if (fm) fm.hidden = true; render(); scrollTo(0, 0); },
   toggleAdvFilter: () => { showAdvFilter = !showAdvFilter; render(); },
   clearFilters: () => { F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort: F.sort || 'surname'}; render(); },
   clearChip: k => { if (k in F) { F[k] = ''; render(); } },
@@ -1766,6 +1828,8 @@ function setTheme(t) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (b) actions[b.dataset.a]?.(b.dataset.id);
+  const fm = $('#fabMenu');
+  if (fm && !fm.hidden && !e.target.closest('#fab') && !e.target.closest('#fabMenu')) fm.hidden = true;
 });
 
 document.addEventListener('submit', e => {
