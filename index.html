@@ -364,10 +364,11 @@ form label>input,form label>select,form label>textarea{width:100%;margin-top:3px
 @media(max-width:480px){.frm-grid{grid-template-columns:1fr}}
 
 .csel{position:relative}
-.csel-btn{width:100%;justify-content:space-between;text-align:right;min-height:38px;background:var(--solid)}
-.csel-btn .csel-chev{width:16px;height:16px;flex:none;color:var(--mut);transition:transform .15s}
-.csel.open .csel-chev{transform:rotate(180deg)}
-.csel.open .csel-btn{border-color:var(--pri)}
+.combo-in{width:100%;min-height:38px;background:var(--solid);border:1px solid var(--line);border-radius:10px;padding:6px 12px;padding-left:32px;font:inherit;color:inherit;text-align:right}
+.combo-in:focus{outline:0;border-color:var(--pri)}
+.combo-chev{position:absolute;left:10px;top:50%;width:16px;height:16px;color:var(--mut);pointer-events:none;transform:translateY(-50%);transition:transform .15s}
+.combo.open .combo-chev{transform:translateY(-50%) rotate(180deg)}
+.combo.open .combo-in{border-color:var(--pri)}
 .csel-list{position:absolute;top:calc(100% + 4px);right:0;left:0;z-index:6;background:var(--solid);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #00000040;max-height:240px;overflow:auto;padding:4px;animation:in .12s}
 .csel-opt{padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.86rem}
 .csel-opt:hover{background:var(--soft)}
@@ -716,16 +717,15 @@ const opts = (list, val, all) =>
   (all ? `<option value="">${all}</option>` : '') +
   list.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 
-const csel = (name, list, val, placeholder) => {
+const combo = (name, list, val, placeholder, opts = {}) => {
   const cur = list.find(([v]) => String(v) === String(val));
-  return `<div class="csel" data-csel="${esc(name)}">
-    <button type="button" class="csel-btn">
-      <span class="csel-val">${esc(cur ? cur[1] : (placeholder || 'انتخاب کنید'))}</span>
-      <svg class="csel-chev"><use href="#chev"/></svg>
-    </button>
+  const disp = cur ? cur[1] : String(val ?? '');
+  return `<div class="csel combo"${opts.id ? ` id="${esc(opts.id)}"` : ''}>
+    <input class="combo-in" type="text" value="${esc(disp)}" placeholder="${esc(placeholder || 'انتخاب کنید')}" autocomplete="off" ${opts.free ? `name="${esc(name)}"` : ''}>
+    <svg class="combo-chev"><use href="#chev"/></svg>
+    ${opts.free ? '' : `<input type="hidden" name="${esc(name)}" value="${esc(val ?? '')}">`}
     <div class="csel-list" hidden>${list.map(([v, l]) =>
-      `<div class="csel-opt ${String(v) === String(val) ? 'sel' : ''}" data-v="${esc(v)}">${esc(l)}</div>`).join('')}</div>
-    <input type="hidden" name="${esc(name)}" value="${esc(val ?? '')}">
+      `<div class="csel-opt ${String(v) === String(val) ? 'sel' : ''}" data-v="${esc(v)}" data-hay="${esc(norm(l + ' ' + v))}">${esc(l)}</div>`).join('')}</div>
   </div>`;
 };
 const empty = t => `<div class="card"><small>${t}</small></div>`;
@@ -1265,17 +1265,15 @@ function passengerForm(id) {
       <small>مدرسه و پایه تحصیلی معتکف</small>
       <div class="frm-grid">
         <label class="full">مدرسه <i class="req" title="اجباری">*</i>
-          <input name="school" value="${esc(p.school || '')}" placeholder="نام مدرسه" list="schoolList">
-          <datalist id="schoolList">${schoolList().map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+          ${combo('school', schoolList().map(s => [s, s]), p.school || '', 'نام مدرسه — برای پیشنهاد تایپ کنید', {free: true})}
           <small style="color:var(--mut);font-size:.72rem">مدرسه‌های ثبت‌شده قبلی هنگام تایپ پیشنهاد می‌شوند</small>
         </label>
         <label>پایه تحصیلی <i class="req" title="اجباری">*</i>
-          <input name="grade" inputmode="numeric" class="digit-input" list="gradeList" placeholder="مثلاً ۷" value="${p.role === 'staff' ? '' : esc(String(p.grade || 7))}">
-          <datalist id="gradeList">${Object.entries(GRADES).map(([n, l]) => `<option value="${n}">${l}</option>`).join('')}</datalist>
+          ${combo('grade', Object.entries(GRADES), p.role === 'staff' ? '' : (p.grade || 7), 'مثلاً ۷ یا هفتم', {id: 'gradeBox'})}
           <small id="gradeHint" style="color:var(--pri);font-size:.72rem;font-weight:700"></small>
         </label>
         <label id="fieldWrap" ${grade < 10 ? 'hidden' : ''}>رشته
-          ${csel('field', FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}
+          ${combo('field', FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}
         </label>
       </div>
     </div>
@@ -1285,7 +1283,7 @@ function passengerForm(id) {
       <small>حلقه‌ای که در آن قرار می‌گیرد</small>
       <div class="frm-grid">
         <label class="full">گروه
-          ${csel('groupId', [['', 'بدون گروه'], ...groupOpts], p.groupId || '')}
+          ${combo('groupId', [['', 'بدون گروه'], ...groupOpts], p.groupId || '')}
         </label>
       </div>
     </div>
@@ -1308,15 +1306,13 @@ function passengerForm(id) {
       </div>
       <div class="birth-fields">
         <label class="date-field"><span>روز</span>
-          <input name="d" type="number" min="1" max="31" inputmode="numeric" value="${bd || ''}" list="dayList" placeholder="۱–۳۱">
-          <datalist id="dayList">${Array.from({length:31},(_,i)=>`<option value="${i+1}">`).join('')}</datalist>
+          ${combo('d', Array.from({length: 31}, (_, i) => [i + 1, fa(i + 1)]), bd || '', '۱–۳۱')}
         </label>
         <label class="date-field"><span>ماه</span>
-          ${csel('m', MONTHS.map((name, i) => [i + 1, fa(i + 1) + ' — ' + name]), bm || '', 'ماه')}
+          ${combo('m', MONTHS.map((name, i) => [i + 1, fa(i + 1) + ' — ' + name]), bm || '', 'ماه')}
         </label>
         <label class="date-field"><span>سال</span>
-          <input name="y" type="number" min="1300" max="1500" inputmode="numeric" value="${by || ''}" list="yearList" placeholder="مثلاً ۱۳۸۵">
-          <datalist id="yearList">${years.map(y => `<option value="${y}">`).join('')}</datalist>
+          ${combo('y', years, by || '', 'مثلاً ۱۳۸۵')}
         </label>
       </div>
       <div class="birth-age"><span>سن تقریبی</span><strong id="birthAgeValue">—</strong></div>
@@ -1340,16 +1336,15 @@ function passengerForm(id) {
     const el = form.querySelector('#birthAgeValue');
     if (el) el.textContent = a === null ? '—' : `${fa(a)} سال`;
   };
-  form.querySelectorAll('[name="d"],[name="m"],[name="y"]').forEach(x => x.addEventListener('input', updateAge));
   form.querySelectorAll('[name="d"],[name="m"],[name="y"]').forEach(x => x.addEventListener('change', updateAge));
   const syncField = () => {
-    const g = parseGrade(form.elements.grade.value);
+    const g = parseInt(en(form.elements.grade.value), 10);
     const fw = form.querySelector('#fieldWrap');
     if (fw) fw.hidden = !(g >= 10 && g <= 12);
+    const gVis = form.querySelector('#gradeBox .combo-in');
     const hint = form.querySelector('#gradeHint');
-    if (hint) hint.textContent = GRADES[g] ? 'پایه ' + GRADES[g] : (form.elements.grade.value.trim() ? 'پایه معتبر: ۱ تا ۱۲' : '');
+    if (hint) hint.textContent = GRADES[g] ? 'پایه ' + GRADES[g] : (gVis && gVis.value.trim() ? 'پایه معتبر: ۱ تا ۱۲' : '');
   };
-  form.elements.grade.addEventListener('input', syncField);
   form.elements.grade.addEventListener('change', syncField);
   form.elements.isBasij.addEventListener('change', () => {
     form.querySelector('#basijWrap').hidden = !form.elements.isBasij.checked;
@@ -2066,29 +2061,64 @@ document.addEventListener('change', e => {
 
 dlg.addEventListener('close', () => { document.body.append(T); });
 
+function closeCombo(box) {
+  const list = box.querySelector('.csel-list');
+  if (list) list.hidden = true;
+  box.classList.remove('open');
+}
+function filterCombo(box) {
+  const list = box.querySelector('.csel-list');
+  if (!list) return;
+  const q = norm(box.querySelector('.combo-in').value);
+  list.querySelectorAll('.csel-opt').forEach(o => { o.hidden = !!q && !o.dataset.hay.includes(q); });
+  list.hidden = false;
+  box.classList.add('open');
+}
+function pickOpt(opt) {
+  const box = opt.closest('.combo');
+  const vis = box.querySelector('.combo-in');
+  const hid = box.querySelector('input[type="hidden"]');
+  vis.value = opt.textContent;
+  if (hid) {
+    hid.value = opt.dataset.v;
+    hid.dispatchEvent(new Event('change', {bubbles: true}));
+  }
+  box.querySelectorAll('.csel-opt').forEach(o => o.classList.toggle('sel', o === opt));
+  closeCombo(box);
+}
+
 dlg.addEventListener('click', e => {
   const opt = e.target.closest('.csel-opt');
-  if (opt) {
-    const c = opt.closest('.csel');
-    const inp = c.querySelector('input[type="hidden"]');
-    const list = c.querySelector('.csel-list');
-    inp.value = opt.dataset.v;
-    c.querySelector('.csel-val').textContent = opt.textContent;
-    list.querySelectorAll('.csel-opt').forEach(o => o.classList.toggle('sel', o === opt));
-    list.hidden = true;
-    c.classList.remove('open');
-    inp.dispatchEvent(new Event('change', {bubbles: true}));
+  if (opt) { pickOpt(opt); return; }
+  if (e.target.closest('.combo')) {
+    const box = e.target.closest('.combo');
+    if (e.target.classList.contains('combo-in')) filterCombo(box);
     return;
   }
-  const btn = e.target.closest('.csel-btn');
-  if (btn) {
-    const c = btn.closest('.csel');
-    const open = c.classList.toggle('open');
-    c.querySelector('.csel-list').hidden = !open;
-    return;
+  dlg.querySelectorAll('.combo.open').forEach(closeCombo);
+});
+
+dlg.addEventListener('focusin', e => {
+  const box = e.target.closest('.combo');
+  if (box) filterCombo(box);
+});
+
+dlg.addEventListener('input', e => {
+  const box = e.target.closest('.combo');
+  if (!box || !e.target.classList.contains('combo-in')) return;
+  filterCombo(box);
+  const hid = box.querySelector('input[type="hidden"]');
+  if (!hid) return;
+  const t = en(e.target.value).trim();
+  if (hid.name === 'd' || hid.name === 'y') {
+    hid.value = /^\d+$/.test(t) ? t : '';
+    hid.dispatchEvent(new Event('change', {bubbles: true}));
   }
-  dlg.querySelectorAll('.csel-list').forEach(l => { l.hidden = true; });
-  dlg.querySelectorAll('.csel.open').forEach(c => c.classList.remove('open'));
+  if (hid.name === 'grade') {
+    const g = parseGrade(e.target.value);
+    hid.value = Number.isNaN(g) ? '' : String(g);
+    hid.dispatchEvent(new Event('change', {bubbles: true}));
+  }
 });
 
 (async () => {
