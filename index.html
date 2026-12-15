@@ -452,7 +452,7 @@ form label>input,form label>select,form label>textarea{width:100%;margin-top:3px
 <symbol id="report" viewBox="0 0 24 24"><path d="M4 20v-7M10 20V4M16 20v-10M2 20h20"/></symbol>
 </svg>
 <header>
-  <div><h1>سامانه مدیریت اعتکاف</h1><small id="today"></small></div>
+  <div><h1 id="brand">سامانه مدیریت اعتکاف</h1><small id="today"></small></div>
   <button data-a="theme" aria-label="تغییر پوسته" class="svg-only"><svg><use href="#moon"/></svg></button>
 </header>
 <main id="app">در حال بارگذاری…</main>
@@ -531,7 +531,7 @@ const GRADES = {7:'هفتم', 8:'هشتم', 9:'نهم', 10:'دهم', 11:'یاز�
 const FIELDS = ['ریاضی فیزیک', 'علوم تجربی', 'علوم انسانی', 'فنی و حرفه‌ای', 'کاردانش'];
 const PAY_METHODS = {card: 'کارت‌به‌کارت', cash: 'نقد', pos: 'کارتخوان', '': '—'};
 
-let S = {rev:0, passengers:[], groups:[], attendance:{}, costs:{}, expenses:[], feeAmount:0, log:[]};
+let S = {rev:0, passengers:[], groups:[], attendance:{}, costs:{}, expenses:[], feeAmount:0, settings:{orgName:'', periodName:''}, log:[]};
 let db, view = 'home', financeTab = 'people', day = iso(new Date());
 let F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', sort:'surname'};
 let showAdvFilter = false;
@@ -553,8 +553,8 @@ function doSave(change, msg) {
     let stale = false;
     const done = async v => {
       if (!v) {
-        if (stale) { S = await load(); render(); toast('داده در پنجره دیگری تغییر کرده بود؛ دوباره انجام دهید'); }
-        else toast('ذخیره نشد؛ فضای مرورگر را بررسی کنید');
+        if (stale) { S = await load(); render(); toast('اطلاعات در پنجره دیگری تغییر کرده است؛ صفحه را تازه‌سازی و دوباره تلاش کنید'); }
+        else toast('ذخیره نشد؛ فضای دستگاه را بررسی و دوباره تلاش کنید');
       }
       ok(v);
     };
@@ -756,8 +756,9 @@ const views = {
     const m = Object.values(S.attendance[iso(new Date())] || {});
     const expTotal = (S.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
     const pct = people ? Math.round(paid / people * 100) : 0;
+    const st = S.settings || {};
     return backupNotice() + `<div class="hero">
-      <div><h2 style="margin:0;color:#fff">وضعیت اعتکاف در یک نگاه</h2><p style="opacity:.9;font-size:.9rem">${fa(people)} معتکف در ${fa(groupsCount)} گروه ثبت شده‌اند</p></div>
+      <div><h2 style="margin:0;color:#fff">${esc(st.orgName || 'وضعیت اعتکاف در یک نگاه')}</h2><p style="opacity:.9;font-size:.9rem">${st.periodName ? esc(st.periodName) + ' · ' : ''}${fa(people)} معتکف در ${fa(groupsCount)} گروه ثبت شده‌اند</p></div>
       <div class="ring" style="--p:${pct}"><b>${fa(pct)}٪</b></div>
     </div>` +
     stats([
@@ -910,15 +911,22 @@ const views = {
 
   reports() {
     const ab = autoBackupInfo();
+    const st = S.settings || {};
     return `<div class="row" style="justify-content:space-between">
         <h2>گزارش‌ها و ورود / خروج</h2>
         ${btn('exportPdf', 'دانلود PDF معتکفین', '', 'pri')}
+      </div>
+      <h2>تنظیمات</h2>
+      <div class="card">
+        <label>نام مسجد / برگزارکننده<input data-set="orgName" value="${esc(st.orgName || '')}" placeholder="مثلاً مسجد جامع شهرستان"></label>
+        <label style="margin-top:8px">دوره اعتکاف<input data-set="periodName" value="${esc(st.periodName || '')}" placeholder="مثلاً ماه رمضان ۱۴۰۵"></label>
+        <p style="margin-top:8px"><small>این نام‌ها در عنوان برنامه، داشبورد و سربرگ PDFها درج می‌شود.</small></p>
       </div>
       <h2>پشتیبان‌گیری</h2>
       <div class="card">
         ${btn('export', 'دریافت فایل پشتیبان', '', 'pri')}
         <p style="margin-top:10px"><label>بازیابی از فایل <input type="file" id="imp" accept=".json,application/json"></label></p>
-        <small>اطلاعات فقط در همین مرورگر ذخیره می‌شود. مرتب پشتیبان بگیرید.</small>
+        <small>برای حفظ اطلاعات، دوره‌ای پشتیبان بگیرید.</small>
       </div>
       <h2>پشتیبان خودکار</h2>
       <div class="card">
@@ -974,6 +982,11 @@ function list() {
 }
 
 function render() {
+  const st = S.settings || {};
+  const brand = st.orgName || 'سامانه مدیریت اعتکاف';
+  $('#brand').textContent = brand;
+  $('#today').textContent = (st.periodName ? st.periodName + ' · ' : '') + jdateFa(Date.now());
+  document.title = brand;
   $('#nav').innerHTML = [
     ['home', 'home', 'داشبورد'],
     ['people', 'users', 'معتکفین'],
@@ -1519,8 +1532,9 @@ async function generatePdfPeople() {
   try {
     const head = ['ردیف', 'نام و نام خانوادگی', ...chosen.map(k => labels[k])];
     const body = people.map((p, i) => [String(i + 1), fullName(p), ...chosen.map(k => String(val(p, k)))]);
+    const st = S.settings || {};
     const doc = await makeTextPdf({
-      title: ['بسمه الله الرحمن الرحیم', 'لیست معتکفین ' + getJalaliYearNow()],
+      title: ['بسمه الله الرحمن الرحیم', (st.orgName ? st.orgName + ' — ' : '') + 'لیست معتکفین ' + getJalaliYearNow()],
       sub: '',
       head,
       body,
@@ -1548,7 +1562,7 @@ async function pdfExpenses() {
       formatMoney(e.amount)
     ]);
     const doc = await makeTextPdf({
-      title: 'فاکتور هزینه‌های اعتکاف',
+      title: 'فاکتور هزینه‌های اعتکاف' + (S.settings?.orgName ? ' — ' + S.settings.orgName : ''),
       sub: 'تعداد ردیف: ' + exp.length + ' · جمع: ' + formatMoney(total) + ' تومان',
       head,
       body,
@@ -1607,6 +1621,7 @@ async function importFile(file) {
           costs: d.costs || {},
           expenses: d.expenses || [],
           feeAmount: d.feeAmount || 0,
+          settings: Object.assign({orgName:'', periodName:''}, d.settings || {}),
           log: d.log || []
         });
       }, 'پشتیبان بازیابی شد')) dlg.close();
@@ -1717,7 +1732,7 @@ function backupNotice() {
   if (last && (days < 3 || last.rev === S.rev)) return '';
   return `<div class="card" role="status" style="border:1.5px solid var(--amb);margin-bottom:10px">
     <b>${last ? `${fa(days)} روز است پشتیبان نگرفته‌اید` : 'هنوز پشتیبان نگرفته‌اید'}</b>
-    <p style="font-size:.86rem;margin:4px 0 8px">اطلاعات فقط در همین مرورگر ذخیره می‌شود.</p>
+    <p style="font-size:.86rem;margin:4px 0 8px">برای حفظ اطلاعات، دوره‌ای از داده‌ها نسخه پشتیبان تهیه کنید.</p>
     ${btn('export', 'دریافت فایل پشتیبان', '', 'pri')}
   </div>`;
 }
@@ -1823,6 +1838,13 @@ document.addEventListener('change', e => {
       s.costs[id].method = t.value;
     }, 'نحوه پرداخت ثبت شد');
   }
+  if (t.dataset.set) {
+    const k = t.dataset.set;
+    save(s => {
+      s.settings = Object.assign({orgName:'', periodName:''}, s.settings || {});
+      s.settings[k] = t.value.trim();
+    });
+  }
   if (t.dataset.f) { F[t.dataset.f] = t.value; render(); }
   if (t.id === 'imp' && t.files[0]) { importFile(t.files[0]); t.value = ''; }
 });
@@ -1841,6 +1863,7 @@ dlg.addEventListener('close', () => { document.body.append(T); });
     S.costs = S.costs || {};
     S.expenses = S.expenses || [];
     S.feeAmount = Number(S.feeAmount || 0);
+    S.settings = Object.assign({orgName:'', periodName:''}, S.settings || {});
     S.passengers = (S.passengers || []).map(p => {
       if (!p.firstName && !p.lastName) {
         const parts = String(p.name || '').trim().split(/\s+/);
@@ -1869,7 +1892,7 @@ dlg.addEventListener('close', () => { document.body.append(T); });
     render();
   } catch (e) {
     db = null;
-    app.innerHTML = empty('پایگاه داده باز نشد. در Chrome یا Firefox و خارج از حالت ناشناس باز کنید.');
+    app.innerHTML = empty('مرورگر اجازه ذخیره اطلاعات را نداد. مرورگر را به‌روز کنید، از حالت ناشناس خارج شوید و دوباره تلاش کنید.');
   }
 })();
 </script>
