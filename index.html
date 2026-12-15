@@ -607,8 +607,13 @@ const GRADES = {1:'اول دبستان', 2:'دوم دبستان', 3:'سوم دب
 function parseGrade(s) {
   const t = en(String(s || '')).trim();
   if (/^\d+$/.test(t)) return +t;
-  const found = Object.entries(GRADES).find(([, l]) => l === t || (t.length > 1 && t.includes(l)));
-  return found ? +found[0] : NaN;
+  const ents = Object.entries(GRADES);
+  const exact = ents.find(([, l]) => l === t);
+  if (exact) return +exact[0];
+  const cands = ents.filter(([, l]) => (t.length > 1 && l.startsWith(t)) || (t.length > 1 && t.includes(l)));
+  if (!cands.length) return NaN;
+  cands.sort((a, b) => b[1].length - a[1].length);
+  return +cands[0][0];
 }
 const FIELDS = ['ریاضی فیزیک', 'علوم تجربی', 'علوم انسانی', 'فنی و حرفه‌ای', 'کاردانش'];
 const PAY_METHODS = {card: 'کارت‌به‌کارت', cash: 'نقد', pos: 'کارتخوان', '': '—'};
