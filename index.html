@@ -351,6 +351,18 @@ dialog::backdrop{background:#091c1866;backdrop-filter:blur(3px)}
 form label{display:block;font-size:.84rem;margin-top:9px}
 form label>input,form label>select,form label>textarea{width:100%;margin-top:3px}
 
+.frm-sub{color:var(--mut);font-size:.8rem;margin:2px 0 4px}
+.frm-sec{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:11px 12px 12px;background:var(--bg)}
+.frm-sec>b{display:flex;align-items:center;gap:7px;font-size:.86rem}
+.frm-sec>b svg{width:16px;height:16px;color:var(--pri);flex:none}
+.frm-sec>small{display:block;color:var(--mut);font-size:.72rem;margin-bottom:2px}
+.frm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.frm-grid .full{grid-column:1/-1}
+.req{color:var(--bad);font-style:normal;font-weight:800}
+.frm-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.frm-foot button{min-width:118px}
+@media(max-width:480px){.frm-grid{grid-template-columns:1fr}}
+
 .birth-panel{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .birth-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}
 .birth-heading b{font-size:.9rem}.birth-heading small{font-size:.74rem;color:var(--mut);display:block}
@@ -652,8 +664,8 @@ function toast(m, type = 'err') {
   clearTimeout(timer);
   timer = setTimeout(() => T.textContent = '', 4000);
 }
-function modal(html) {
-  dlg.innerHTML = html + '<div class="row" style="margin-top:12px"><button type="button" data-a="close">بستن</button></div>';
+function modal(html, closeBtn = true) {
+  dlg.innerHTML = html + (closeBtn ? '<div class="row" style="margin-top:12px"><button type="button" data-a="close">بستن</button></div>' : '');
   if (!dlg.open) dlg.showModal();
 }
 function ask(text, fn) {
@@ -1055,9 +1067,6 @@ function render() {
   list();
 }
 
-const input = (n, l, v = '', x = 'required') =>
-  `<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
-
 function isJalaliLeap(jy) {
   return [1, 5, 9, 13, 17, 22, 26, 30].includes(jy % 33);
 }
@@ -1079,13 +1088,37 @@ function getJalaliYearNow() {
 function groupForm(id) {
   const g = groupOf(id) || {};
   modal(`<h2>${id ? 'ویرایش گروه' : 'ایجاد گروه جدید'}</h2>
+  <p class="frm-sub">گروه‌ها برای تقسیم معتکفین به حلقه‌ها و تعیین محل استقرار در مسجد استفاده می‌شوند.</p>
   <form novalidate id="gf" data-id="${esc(id || '')}">
-    ${input('name', 'نام گروه / حلقه', g.name || '', 'required placeholder="مثلاً گروه شهید همت یا حلقه ۱"')}
-    ${input('leader', 'نام سرگروه', g.leader || '', 'required placeholder="نام و نام خانوادگی سرگروه"')}
-    ${input('location', 'محل استقرار', g.location || '', 'placeholder="مثلاً شبستان اصلی، ستون سوم، رواق غربی"')}
-    <label>توضیحات (اختیاری)<textarea name="note">${esc(g.note || '')}</textarea></label>
-    <p style="margin-top:14px"><button class="pri">ذخیره گروه</button></p>
-  </form>`);
+    <div class="frm-sec">
+      <b>${svg('layers')} مشخصات گروه</b>
+      <small>نام حلقه و سرگروه مسئول آن</small>
+      <div class="frm-grid">
+        <label class="full">نام گروه / حلقه <i class="req" title="اجباری">*</i>
+          <input name="name" value="${esc(g.name || '')}" placeholder="مثلاً گروه شهید همت یا حلقه ۱">
+        </label>
+        <label class="full">نام سرگروه <i class="req" title="اجباری">*</i>
+          <input name="leader" value="${esc(g.leader || '')}" placeholder="نام و نام خانوادگی سرگروه">
+        </label>
+      </div>
+    </div>
+    <div class="frm-sec">
+      <b>${svg('home')} محل استقرار</b>
+      <small>مکان گروه در مسجد، برای هدایت معتکفین</small>
+      <div class="frm-grid">
+        <label class="full">محل استقرار
+          <input name="location" value="${esc(g.location || '')}" placeholder="مثلاً شبستان اصلی، ستون سوم، رواق غربی">
+        </label>
+        <label class="full">توضیحات (اختیاری)
+          <textarea name="note" rows="2">${esc(g.note || '')}</textarea>
+        </label>
+      </div>
+    </div>
+    <div class="frm-foot">
+      <button type="button" data-a="close">انصراف</button>
+      <button class="pri">${svg('done')} ذخیره گروه</button>
+    </div>
+  </form>`, false);
 }
 
 async function submitGroup(f) {
@@ -1151,37 +1184,71 @@ function passengerForm(id) {
   const groupOpts = (S.groups || []).map(g => [g.id, `${g.name}${g.leader ? ' — سرگروه: ' + g.leader : ''}${g.location ? ' (' + g.location + ')' : ''}`]);
 
   modal(`<h2>${id ? 'ویرایش اطلاعات معتکف' : 'ثبت معتکف جدید'}</h2>
+  <p class="frm-sub">فیلدهای ستاره‌دار اجباری هستند.</p>
   <form novalidate id="pf" data-id="${esc(id || '')}">
-    ${input('firstName', 'نام', firstName)}
-    ${input('lastName', 'نام خانوادگی', lastName)}
-    ${input('father', 'نام پدر', p.father || '')}
-    ${input('nid', 'کد ملی (۱۰ رقم)', p.nid || '', 'required inputmode="numeric" maxlength="10" class="digit-input" placeholder="مثلاً 0012345678"')}
-    ${input('phone', 'شماره تماس (اختیاری)', p.phone || '', 'type="tel" inputmode="tel" class="digit-input" placeholder="شماره تماس"')}
-    ${input('school', 'مدرسه', p.school || '')}
-
-    <label>گروه و محل استقرار (اختیاری)
-      <select name="groupId">${opts(groupOpts, p.groupId || '', 'بدون گروه')}</select>
-    </label>
-
-    <label>پایه تحصیلی
-      <select name="grade" id="gradeSel">${opts(Object.entries(GRADES), grade)}</select>
-    </label>
-    <label id="fieldWrap" ${grade < 10 ? 'hidden' : ''}>رشته
-      <select name="field">${opts(FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}</select>
-    </label>
-
-    <div class="check-row">
-      <input type="checkbox" name="isBasij" id="isBasij" ${p.isBasij ? 'checked' : ''}>
-      <label for="isBasij" style="margin:0">عضو پایگاه بسیج است</label>
+    <div class="frm-sec">
+      <b>${svg('users')} اطلاعات شخصی</b>
+      <small>مشخصات هویتی معتکف</small>
+      <div class="frm-grid">
+        <label>نام <i class="req" title="اجباری">*</i>
+          <input name="firstName" value="${esc(firstName)}">
+        </label>
+        <label>نام خانوادگی <i class="req" title="اجباری">*</i>
+          <input name="lastName" value="${esc(lastName)}">
+        </label>
+        <label>نام پدر <i class="req" title="اجباری">*</i>
+          <input name="father" value="${esc(p.father || '')}">
+        </label>
+        <label>کد ملی (۱۰ رقم) <i class="req" title="اجباری">*</i>
+          <input name="nid" inputmode="numeric" maxlength="10" class="digit-input" placeholder="مثلاً 0012345678" value="${esc(p.nid || '')}">
+        </label>
+        <label class="full">شماره تماس (اختیاری)
+          <input name="phone" type="tel" inputmode="tel" class="digit-input" placeholder="شماره تماس" value="${esc(p.phone || '')}">
+        </label>
+      </div>
     </div>
-    <label id="basijWrap" ${p.isBasij ? '' : 'hidden'}>نام پایگاه بسیج
-      <input name="basijBase" value="${esc(p.basijBase || '')}" placeholder="مثلاً پایگاه شهید ...">
-    </label>
+
+    <div class="frm-sec">
+      <b>${svg('file')} تحصیلات</b>
+      <small>مدرسه و پایه تحصیلی معتکف</small>
+      <div class="frm-grid">
+        <label class="full">مدرسه <i class="req" title="اجباری">*</i>
+          <input name="school" value="${esc(p.school || '')}" placeholder="نام مدرسه">
+        </label>
+        <label>پایه تحصیلی
+          <select name="grade" id="gradeSel">${opts(Object.entries(GRADES), grade)}</select>
+        </label>
+        <label id="fieldWrap" ${grade < 10 ? 'hidden' : ''}>رشته
+          <select name="field">${opts(FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}</select>
+        </label>
+      </div>
+    </div>
+
+    <div class="frm-sec">
+      <b>${svg('layers')} گروه و محل استقرار (اختیاری)</b>
+      <small>حلقه‌ای که معتکف در آن قرار می‌گیرد</small>
+      <div class="frm-grid">
+        <label class="full">گروه
+          <select name="groupId">${opts(groupOpts, p.groupId || '', 'بدون گروه')}</select>
+        </label>
+      </div>
+    </div>
+
+    <div class="frm-sec">
+      <b>${svg('check')} بسیج</b>
+      <div class="check-row" style="margin-top:6px">
+        <input type="checkbox" name="isBasij" id="isBasij" ${p.isBasij ? 'checked' : ''}>
+        <label for="isBasij" style="margin:0">عضو پایگاه بسیج است</label>
+      </div>
+      <label id="basijWrap" ${p.isBasij ? '' : 'hidden'} style="margin-top:8px">نام پایگاه بسیج
+        <input name="basijBase" value="${esc(p.basijBase || '')}" placeholder="مثلاً پایگاه شهید ...">
+      </label>
+    </div>
 
     <div class="birth-panel">
       <div class="birth-heading">
-        <div class="birth-icon">📅</div>
-        <div><b>تاریخ تولد (شمسی)</b><small>می‌توانید از لیست انتخاب کنید یا عدد را دستی بنویسید</small></div>
+        <div class="birth-icon"><svg style="width:20px;height:20px"><use href="#file"/></svg></div>
+        <div><b>تاریخ تولد (شمسی) <i class="req" title="اجباری">*</i></b><small>می‌توانید از لیست انتخاب کنید یا عدد را دستی بنویسید</small></div>
       </div>
       <div class="birth-fields">
         <label class="date-field"><span>روز</span>
@@ -1202,9 +1269,16 @@ function passengerForm(id) {
       <div class="birth-age"><span>سن تقریبی</span><strong id="birthAgeValue">—</strong></div>
     </div>
 
-    <label>توضیحات (اختیاری)<textarea name="note">${esc(p.note || '')}</textarea></label>
-    <p style="margin-top:14px"><button class="pri">ذخیره اطلاعات معتکف</button></p>
-  </form>`);
+    <div class="frm-sec">
+      <b>${svg('edit')} توضیحات (اختیاری)</b>
+      <label class="full" style="margin-top:6px"><textarea name="note" rows="2" placeholder="هر نکته لازم درباره معتکف">${esc(p.note || '')}</textarea></label>
+    </div>
+
+    <div class="frm-foot">
+      <button type="button" data-a="close">انصراف</button>
+      <button class="pri">${svg('done')} ذخیره اطلاعات معتکف</button>
+    </div>
+  </form>`, false);
 
   const form = dlg.querySelector('#pf');
   const updateAge = () => {
