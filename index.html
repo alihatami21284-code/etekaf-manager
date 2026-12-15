@@ -2,543 +2,769 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سامانه مدیریت اعتکاف</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 
 <style>
-:root{
-  --bg:#f2f7f6;
-  --card:#ffffffeb;
-  --solid:#ffffff;
-  --ink:#132a26;
-  --mut:#536b67;
-  --line:#d5e4e1;
-  --pri:#0d6e5e;
-  --pri-2:#138a78;
-  --on:#ffffff;
-  --soft:#e0f2ef;
-  --amb:#d99b00;
-  --ok:#157f59;
-  --bad:#c43b3b;
-  color-scheme:light;
-}
-[data-theme=dark]{
-  --bg:#131f1d;
-  --card:#1c2c29eb;
-  --solid:#1c2c29;
-  --ink:#eef7f5;
-  --mut:#9ab5b0;
-  --line:#2b413d;
-  --pri:#38bda6;
-  --pri-2:#259c88;
-  --on:#07241f;
-  --soft:#193934;
-  --ok:#4cd4a3;
-  --bad:#ff8f8f;
-  color-scheme:dark;
-}
-*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
-body{
-  font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif;
-  color:var(--ink);
-  line-height:1.75;
-  min-height:100vh;
-  padding-bottom:88px;
-  padding-top:env(safe-area-inset-top, 0px);
-  background:radial-gradient(at 0 0,#0d6e5e1f,transparent 55%),radial-gradient(at 100% 100%,#138a781c,transparent 55%),var(--bg) fixed;
-}
-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  max-width:1100px;
-  margin:auto;
-  padding:calc(14px + env(safe-area-inset-top, 16px)) 14px 12px;
-}
-h1{font-size:1.25rem;font-weight:850;color:var(--pri)}
-h2{font-size:1.05rem;margin:16px 0 8px;font-weight:800}
-small{color:var(--mut)}
-main{max-width:1100px;margin:auto;padding:0 14px;animation:in .2s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
-svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-/* دکمه‌ها و ورودی‌های ساده و تخت */
-button,input,select,textarea{
-  font:inherit;
-  color:inherit;
-  background:var(--solid);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:6px 12px;
-  min-height:38px;
-  max-width:100%;
-}
-input,select,textarea{transition:border-color .15s,background .15s}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pri)}
-
-button{
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  font-weight:600;
-  background:var(--solid);
-  border:1px solid var(--line);
-  box-shadow:none;
-  transition:background .15s,border-color .15s,opacity .15s;
-}
-button:hover{background:var(--soft);border-color:var(--pri)}
-button:active{opacity:.82}
-
-button.pri,button.pri:hover{
-  color:var(--on);
-  background:var(--pri);
-  border-color:var(--pri);
-}
-button.pri:hover{background:var(--pri-2);border-color:var(--pri-2)}
-
-button.bad{
-  color:var(--bad);
-  background:transparent;
-  border-color:#e5baba;
-}
-button.bad:hover{background:#fdecec;border-color:var(--bad)}
-[data-theme=dark] button.bad{border-color:#5b3333}
-[data-theme=dark] button.bad:hover{background:#3a2020}
-
-button.on{color:#fff;border-color:var(--ok);background:var(--ok)}
-button.off{color:#fff;border-color:var(--bad);background:var(--bad)}
-button.svg-only{padding:7px 9px}
-button svg{width:17px;height:17px}
-:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-
-.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.row>input,.row>select{flex:1;min-width:130px}
-
-.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-
-/* کارت فشرده‌تر برای معتکفین و امور مالی */
-.p-card{
-  padding:9px 11px;
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-}
-.p-head{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  min-width:0;
-}
-.p-info{
-  flex:1;
-  min-width:0;
-  line-height:1.45;
-}
-.p-title{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:6px;
-}
-.p-title b{
-  font-size:.93rem;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.p-meta{
-  font-size:.77rem;
-  color:var(--mut);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  margin-top:1px;
-}
-.p-actions{
-  display:flex;
-  gap:5px;
-  padding-top:4px;
-  border-top:1px dashed var(--line);
-}
-.p-actions button{
-  flex:1;
-  min-height:31px;
-  padding:3px 8px;
-  font-size:.78rem;
-  border-radius:8px;
-}
-.p-actions button svg{width:14px;height:14px}
-
-/* چیدمان فشرده کارت پرداخت معتکفین */
-.fin-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  min-width:0;
-}
-.fin-name{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  min-width:0;
-  flex:1;
-}
-.fin-name b{
-  font-size:.92rem;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.fin-check{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  font-size:.78rem;
-  font-weight:700;
-  padding:3px 8px;
-  border-radius:8px;
-  border:1px solid var(--line);
-  background:var(--bg);
-  cursor:pointer;
-  flex-shrink:0;
-  user-select:none;
-}
-.fin-check.is-paid{
-  border-color:var(--ok);
-  background:#e2f5ee;
-  color:var(--ok);
-}
-[data-theme=dark] .fin-check.is-paid{background:#163b2e}
-.fin-check input{
-  accent-color:var(--ok);
-  width:15px;
-  height:15px;
-  min-height:0;
-  margin:0;
-  padding:0;
-}
-.fin-controls{
-  display:flex;
-  gap:6px;
-  align-items:center;
-  padding-top:5px;
-  border-top:1px dashed var(--line);
-}
-.fin-field{
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-}
-.fin-field span{
-  font-size:.7rem;
-  color:var(--mut);
-  font-weight:700;
-}
-.fin-field input,.fin-field select{
-  width:100%;
-  min-height:32px;
-  padding:3px 8px;
-  font-size:.82rem;
-  border-radius:8px;
+/* ================= سیستم تم‌های چندگانه ================= */
+:root, [data-theme="turquoise"] {
+  --bg: #f4f8f7;
+  --bg-grad-1: rgba(13, 110, 94, 0.08);
+  --bg-grad-2: rgba(20, 143, 123, 0.06);
+  --card: rgba(255, 255, 255, 0.88);
+  --solid: #ffffff;
+  --ink: #112622;
+  --mut: #5a726e;
+  --line: #dce8e5;
+  --pri: #0d6e5e;
+  --pri-2: #0a584b;
+  --on: #ffffff;
+  --soft: #e3f3f0;
+  --hero-grad: linear-gradient(135deg, #07443a 0%, #0d6e5e 55%, #16947f 100%);
+  --ring-inner: #095246;
+  --amb: #d99b00;
+  --ok: #137a55;
+  --bad: #c93b3b;
+  --shadow: 0 2px 10px rgba(13, 110, 94, 0.04);
+  color-scheme: light;
 }
 
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
-.stats .card{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.stats b{display:block;font-size:1.35rem;line-height:1.25;font-weight:800}
-
-.tile,.av{
-  display:grid;
-  place-items:center;
-  width:38px;
-  height:38px;
-  flex:none;
-  border-radius:10px;
-  background:var(--soft);
-  color:var(--pri);
-  font-weight:700;
-}
-.av{
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  font-size:.88rem;
-}
-
-.hero{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:14px;
-  border-radius:14px;
-  padding:18px 20px;
-  color:#fff;
-  background:linear-gradient(125deg,#084c41,#0d6e5e 55%,#148f7b);
-}
-.ring{
-  display:grid;
-  place-items:center;
-  width:88px;
-  height:88px;
-  flex:none;
-  border-radius:50%;
-  background:conic-gradient(#fff calc(var(--p)*1%),#ffffff38 0);
-}
-.ring b{
-  display:grid;
-  place-items:center;
-  width:68px;
-  height:68px;
-  border-radius:50%;
-  background:#0a584b;
-  font-size:1.15rem;
+[data-theme="sand"] {
+  --bg: #f8f6f2;
+  --bg-grad-1: rgba(166, 124, 82, 0.09);
+  --bg-grad-2: rgba(140, 98, 57, 0.05);
+  --card: rgba(255, 253, 249, 0.9);
+  --solid: #fffdf9;
+  --ink: #2b241d;
+  --mut: #75695c;
+  --line: #e6dfd5;
+  --pri: #8c5e35;
+  --pri-2: #704926;
+  --on: #ffffff;
+  --soft: #f2ebe1;
+  --hero-grad: linear-gradient(135deg, #5e3c1e 0%, #8c5e35 60%, #ad794b 100%);
+  --ring-inner: #6e4826;
+  --amb: #c88a00;
+  --ok: #2e7d5b;
+  --bad: #c43b3b;
+  --shadow: 0 2px 10px rgba(94, 60, 30, 0.05);
+  color-scheme: light;
 }
 
-nav{
-  position:fixed;
-  bottom:8px;
-  left:8px;
-  right:8px;
-  display:flex;
-  gap:2px;
-  padding:5px;
-  z-index:2;
-  background:var(--card);
-  backdrop-filter:blur(18px);
-  border:1px solid var(--line);
-  border-radius:14px;
-}
-nav button{
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:2px;
-  padding:5px 2px;
-  font-size:.7rem;
-  border:0;
-  background:none;
-  border-radius:10px;
-}
-nav button:hover{background:var(--soft)}
-nav button.act{background:var(--soft);color:var(--pri);font-weight:800}
-nav svg{width:20px;height:20px}
-@media(min-width:860px){
-  body{padding:0 210px 28px 0}
-  nav{top:8px;left:auto;width:196px;flex-direction:column;justify-content:flex-start;padding-top:16px}
-  nav button{flex:none;flex-direction:row;gap:10px;padding:8px 12px;font-size:.88rem}
+[data-theme="mono"] {
+  --bg: #f6f6f7;
+  --bg-grad-1: rgba(0, 0, 0, 0.03);
+  --bg-grad-2: rgba(0, 0, 0, 0.02);
+  --card: rgba(255, 255, 255, 0.92);
+  --solid: #ffffff;
+  --ink: #111111;
+  --mut: #666666;
+  --line: #e2e2e5;
+  --pri: #18181b;
+  --pri-2: #3f3f46;
+  --on: #ffffff;
+  --soft: #ececee;
+  --hero-grad: linear-gradient(135deg, #09090b 0%, #27272a 100%);
+  --ring-inner: #18181b;
+  --amb: #ca8a04;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  color-scheme: light;
 }
 
-dialog{
-  width:min(520px,94vw);
-  max-height:92vh;
-  margin:auto;
-  padding:18px;
-  border:1px solid var(--line);
-  border-radius:14px;
-  background:var(--solid);
-  color:var(--ink);
-  overflow:auto;
+[data-theme="dark"] {
+  --bg: #111a18;
+  --bg-grad-1: rgba(56, 189, 166, 0.07);
+  --bg-grad-2: rgba(37, 156, 136, 0.05);
+  --card: rgba(25, 38, 35, 0.88);
+  --solid: #192623;
+  --ink: #eef6f4;
+  --mut: #94b0ab;
+  --line: #283c38;
+  --pri: #38bda6;
+  --pri-2: #2aa38e;
+  --on: #06211c;
+  --soft: #1a3833;
+  --hero-grad: linear-gradient(135deg, #0c3b33 0%, #145c50 60%, #1d7a6b 100%);
+  --ring-inner: #104940;
+  --amb: #f0b429;
+  --ok: #4cd4a3;
+  --bad: #ff8a8a;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  color-scheme: dark;
 }
-dialog[open]{animation:in .18s}
-dialog::backdrop{background:#091c1866;backdrop-filter:blur(3px)}
-form label{display:block;font-size:.84rem;margin-top:9px}
-form label>input,form label>select,form label>textarea{width:100%;margin-top:3px}
 
-.frm-sub{color:var(--mut);font-size:.8rem;margin:2px 0 4px}
-.frm-sec{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:11px 12px 12px;background:var(--bg)}
-.frm-sec>b{display:flex;align-items:center;gap:7px;font-size:.86rem}
-.frm-sec>b svg{width:16px;height:16px;color:var(--pri);flex:none}
-.frm-sec>small{display:block;color:var(--mut);font-size:.72rem;margin-bottom:2px}
-.frm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.frm-grid .full{grid-column:1/-1}
-.req{color:var(--bad);font-style:normal;font-weight:800}
-.frm-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-.frm-foot button{min-width:118px}
-@media(max-width:480px){.frm-grid{grid-template-columns:1fr}}
-
-.csel{position:relative}
-.combo-in{width:100%;min-height:38px;background:var(--solid);border:1px solid var(--line);border-radius:10px;padding:6px 12px;padding-left:32px;font:inherit;color:inherit;text-align:right}
-.combo-in:focus{outline:0;border-color:var(--pri)}
-.combo-chev{position:absolute;left:10px;top:50%;width:16px;height:16px;color:var(--mut);pointer-events:none;transform:translateY(-50%);transition:transform .15s}
-.combo.open .combo-chev{transform:translateY(-50%) rotate(180deg)}
-.combo.open .combo-in{border-color:var(--pri)}
-.csel-list{position:absolute;top:calc(100% + 4px);right:0;left:0;z-index:6;background:var(--solid);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #00000040;max-height:240px;overflow:auto;padding:4px;animation:in .12s}
-.csel-opt{padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.86rem}
-.csel-opt:hover{background:var(--soft)}
-.csel-opt.sel{color:var(--pri);font-weight:700;background:var(--soft)}
-
-.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px;margin-top:3px}
-.seg-btn{flex:1;border:0;background:none;border-radius:8px;font-weight:700;min-height:32px;padding:4px 10px}
-.seg-btn.act{background:var(--pri);color:var(--on)}
-
-.birth-panel{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.birth-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}
-.birth-heading b{font-size:.9rem}.birth-heading small{font-size:.74rem;color:var(--mut);display:block}
-.birth-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--pri);color:#fff;font-size:1.1rem}
-.birth-fields{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
-.date-field{display:flex;flex-direction:column;gap:4px;margin:0!important}
-.date-field>span{font-size:.75rem;font-weight:700;color:var(--mut)}
-.date-field select,.date-field input{width:100%;min-height:42px;text-align:center;font-weight:700;border-radius:10px;margin-top:0}
-.date-field input{direction:ltr;font-variant-numeric:tabular-nums}
-.birth-age{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--solid);border:1px solid var(--line);font-size:.84rem}
-.birth-age strong{color:var(--pri);font-size:.95rem}
-
-.digit-input{direction:ltr;text-align:center;letter-spacing:.08em;font-variant-numeric:tabular-nums;font-weight:700}
-.money-input{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em}
-
-#toast{
-  position:fixed;
-  top:12px;
-  left:12px;
-  right:12px;
-  margin:auto;
-  max-width:420px;
-  padding:10px 12px;
-  z-index:9;
-  background:var(--solid);
-  border:1px solid var(--line);
-  border-right:4px solid var(--pri);
-  border-radius:12px;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-weight:600;
-  font-size:.88rem;
+[data-theme="midnight"] {
+  --bg: #0f131f;
+  --bg-grad-1: rgba(99, 102, 241, 0.1);
+  --bg-grad-2: rgba(59, 130, 246, 0.07);
+  --card: rgba(23, 29, 46, 0.88);
+  --solid: #171d2e;
+  --ink: #eef2ff;
+  --mut: #94a3b8;
+  --line: #28324d;
+  --pri: #818cf8;
+  --pri-2: #6366f1;
+  --on: #0f172a;
+  --soft: #222b47;
+  --hero-grad: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+  --ring-inner: #262366;
+  --amb: #fbbf24;
+  --ok: #34d399;
+  --bad: #f87171;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  color-scheme: dark;
 }
-#toast:empty{display:none}#toast.ok{border-right-color:var(--ok)}#toast.err{border-right-color:var(--bad)}
 
-.warn{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:8px}
-.warn>svg{width:48px;height:48px;padding:10px;border-radius:50%;background:#d99b0022;color:var(--amb)}
-.err{display:flex;align-items:center;gap:6px;margin-top:5px;padding:4px 9px;border-radius:8px;background:#c43b3b18;color:var(--bad);font-size:.78rem;font-weight:600}
-[aria-invalid=true]{border-color:var(--bad)!important;background:#c43b3b0d}
-
-.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
-.tabs button{flex:1;min-width:120px}
-.tabs button.act{background:var(--pri);color:var(--on);border-color:var(--pri)}
-
-.expense-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.expense-row:last-child{border-bottom:0}
-
-.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.71rem;font-weight:700;background:var(--soft);color:var(--pri);white-space:nowrap}
-.badge.ok{background:#e2f5ee;color:var(--ok)}
-.badge.warn{background:#fdf3d7;color:#a67400}
-.badge.bad{background:#fdeaea;color:var(--bad)}
-[data-theme=dark] .badge.ok{background:#163b2e}
-[data-theme=dark] .badge.bad{background:#3c1f1f}
-
-.pdf-fields label{display:flex;align-items:center;gap:8px;margin:7px 0}
-.pdf-fields input{width:auto;min-height:0}
-.check-row{display:flex;align-items:center;gap:9px;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.check-row input{width:auto;min-height:0;accent-color:var(--pri)}
-
-.filter-panel{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.filter-panel .filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.filter-panel label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;font-weight:700;color:var(--mut)}
-.filter-panel label input,.filter-panel label select{font-weight:600;color:var(--ink);min-height:36px}
-.filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.filter-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--pri);font-size:.75rem;font-weight:700}
-.filter-chip button{border:0;background:transparent;color:var(--bad);font-weight:800;min-height:auto;padding:0 3px}
-
-.grp-card{display:flex;flex-direction:column;gap:6px}
-.grp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.grp-meta{font-size:.82rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:10px}
-
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-#fab{
-  position:fixed;
-  bottom:86px;
-  left:14px;
-  z-index:3;
-  width:56px;
-  height:56px;
-  min-height:0;
-  padding:0;
-  border:0;
-  border-radius:50%;
-  background:var(--pri);
-  color:#fff;
-  display:grid;
-  place-items:center;
-  cursor:pointer;
-  box-shadow:0 6px 18px #0d6e5e55;
-  transition:background .15s,transform .15s;
+[data-theme="emerald"] {
+  --bg: #0c1713;
+  --bg-grad-1: rgba(16, 185, 129, 0.08);
+  --bg-grad-2: rgba(217, 155, 0, 0.05);
+  --card: rgba(19, 34, 28, 0.9);
+  --solid: #13221c;
+  --ink: #ecfdf5;
+  --mut: #86efac;
+  --line: #213b30;
+  --pri: #10b981;
+  --pri-2: #059669;
+  --on: #042117;
+  --soft: #163629;
+  --hero-grad: linear-gradient(135deg, #064e3b 0%, #047857 60%, #059669 100%);
+  --ring-inner: #065f46;
+  --amb: #fbbf24;
+  --ok: #34d399;
+  --bad: #fca5a5;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  color-scheme: dark;
 }
-#fab:hover{background:var(--pri-2);transform:scale(1.06)}
-#fab svg{width:26px;height:26px}
-#fabMenu{
-  position:fixed;
-  bottom:150px;
-  left:14px;
-  z-index:3;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:6px;
+
+/* ================= استایل‌های پایه و مینیمال ================= */
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+body {
+  font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+  color: var(--ink);
+  line-height: 1.7;
+  min-height: 100vh;
+  padding-bottom: 92px;
+  padding-top: env(safe-area-inset-top, 0px);
+  background:
+    radial-gradient(circle at 0% 0%, var(--bg-grad-1), transparent 50%),
+    radial-gradient(circle at 100% 100%, var(--bg-grad-2), transparent 50%),
+    var(--bg) fixed;
+  transition: background-color .25s ease, color .25s ease;
 }
-#fabMenu button{
-  background:var(--solid);
-  border:1px solid var(--line);
-  border-radius:999px;
-  padding:8px 14px;
-  font-size:.85rem;
-  box-shadow:0 4px 12px #00000026;
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1100px;
+  margin: auto;
+  padding: calc(12px + env(safe-area-inset-top, 4px)) 16px 12px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
 }
-#fabMenu button svg{width:16px;height:16px}
-@media(min-width:860px){
-  #fab{bottom:28px;left:28px}
-  #fabMenu{bottom:92px;left:28px}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-@media(max-width:480px){
-  #fab{bottom:78px;left:10px;width:52px;height:52px}
-  #fabMenu{bottom:136px;left:10px}
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--pri);
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--pri) 20%, transparent);
 }
-@media(max-width:480px){
-  .grid{grid-template-columns:1fr;gap:6px}
-  .p-card{padding:8px 10px;gap:5px}
-  .av{width:30px;height:30px;font-size:.82rem}
-  .p-title b,.fin-name b{font-size:.88rem}
-  .p-meta{font-size:.73rem}
-  .p-actions button{min-height:29px;font-size:.75rem;padding:2px 6px}
-  .fin-field input,.fin-field select{min-height:30px;font-size:.78rem}
+.brand-logo svg { width: 21px; height: 21px; }
+
+h1 { font-size: 1.15rem; font-weight: 850; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+h2 { font-size: 1.05rem; margin: 18px 0 10px; font-weight: 800; letter-spacing: -0.01em; }
+small { color: var(--mut); }
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 12px 16px 0;
+  animation: in .22s cubic-bezier(.2,.8,.2,1);
 }
-@media(max-width:400px){.birth-fields{grid-template-columns:1fr}.expense-row{grid-template-columns:1fr}}
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+
+svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ================= منوی انتخاب تم ================= */
+.theme-wrap { position: relative; }
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 215px;
+  background: var(--solid);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.16);
+  z-index: 20;
+  animation: in .15s ease;
+}
+.theme-menu-title {
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--mut);
+  padding: 4px 10px 6px;
+}
+.theme-opt {
+  width: 100%;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 7px 10px;
+  min-height: 36px;
+  border-radius: 10px;
+  font-size: .82rem;
+  font-weight: 600;
+  gap: 9px;
+}
+.theme-opt:hover { background: var(--soft); border: 0; }
+.theme-opt.act { background: var(--soft); color: var(--pri); font-weight: 800; }
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+  border: 2px solid rgba(255,255,255,0.4);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+}
+
+/* ================= دکمه‌ها و فرم‌ها ================= */
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--solid);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 6px 12px;
+  min-height: 39px;
+  max-width: 100%;
+}
+input, select, textarea { transition: border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus {
+  outline: 0;
+  border-color: var(--pri);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pri) 14%, transparent);
+}
+
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--solid);
+  border: 1px solid var(--line);
+  transition: all .15s ease;
+}
+button:hover { background: var(--soft); border-color: color-mix(in srgb, var(--pri) 45%, var(--line)); }
+button:active { transform: scale(0.98); }
+
+button.pri, button.pri:hover {
+  color: var(--on);
+  background: var(--pri);
+  border-color: var(--pri);
+}
+button.pri:hover { background: var(--pri-2); border-color: var(--pri-2); }
+
+button.bad {
+  color: var(--bad);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--bad) 30%, var(--line));
+}
+button.bad:hover {
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+  border-color: var(--bad);
+}
+
+button.on { color: #fff; border-color: var(--ok); background: var(--ok); }
+button.off { color: #fff; border-color: var(--bad); background: var(--bad); }
+button.svg-only { padding: 7px 10px; border-radius: 12px; }
+button svg { width: 17px; height: 17px; }
+:focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > input, .row > select { flex: 1; min-width: 130px; }
+
+.grid { display: grid; gap: 9px; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); margin-top: 12px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow);
+  transition: border-color .15s, transform .15s;
+}
+
+/* ================= کارت فشرده معتکفین و مالی ================= */
+.p-card {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p-card:hover { border-color: color-mix(in srgb, var(--pri) 38%, var(--line)); }
+.p-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.p-info { flex: 1; min-width: 0; line-height: 1.45; }
+.p-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.p-title b { font-size: .94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-meta { font-size: .77rem; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+.p-actions {
+  display: flex;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+}
+.p-actions button {
+  flex: 1;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: .78rem;
+  border-radius: 9px;
+}
+.p-actions button svg { width: 14px; height: 14px; }
+
+.fin-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.fin-name { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.fin-name b { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.fin-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  transition: all .15s;
+}
+.fin-check.is-paid {
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  color: var(--ok);
+}
+.fin-check input {
+  accent-color: var(--ok);
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.fin-controls {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+}
+.fin-field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fin-field span { font-size: .7rem; color: var(--mut); font-weight: 700; }
+.fin-field input, .fin-field select { width: 100%; min-height: 33px; padding: 3px 9px; font-size: .82rem; border-radius: 9px; }
+
+/* ================= آمار و داشبورد ================= */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 9px; margin: 12px 0; }
+.stats .card { display: flex; align-items: center; gap: 11px; padding: 11px 13px; }
+.stats b { display: block; font-size: 1.3rem; line-height: 1.25; font-weight: 850; }
+
+.tile, .av {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--pri);
+  font-weight: 800;
+}
+.av {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  font-size: .88rem;
+  border: 1px solid color-mix(in srgb, var(--pri) 18%, transparent);
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border-radius: 18px;
+  padding: 20px 22px;
+  color: #fff;
+  background: var(--hero-grad);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--pri) 22%, transparent);
+}
+.ring {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(#fff calc(var(--p) * 1%), rgba(255,255,255,0.22) 0);
+}
+.ring b {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--ring-inner);
+  font-size: 1.1rem;
+  color: #fff;
+}
+
+/* ================= نوار ناوبری ================= */
+nav {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  z-index: 6;
+  background: color-mix(in srgb, var(--solid) 86%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+nav button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px;
+  font-size: .7rem;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  color: var(--mut);
+}
+nav button:hover { background: var(--soft); color: var(--ink); }
+nav button.act { background: var(--soft); color: var(--pri); font-weight: 800; }
+nav svg { width: 20px; height: 20px; }
+
+@media(min-width: 860px) {
+  body { padding: 0 220px 32px 0; }
+  header { max-width: 100%; padding-inline: 24px; }
+  main { max-width: 1060px; padding-inline: 24px; }
+  nav {
+    top: 12px;
+    bottom: 12px;
+    left: auto;
+    right: 12px;
+    width: 198px;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 14px 8px;
+    gap: 4px;
+  }
+  nav button {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 10px 13px;
+    font-size: .88rem;
+  }
+}
+
+/* ================= دیالوگ و فرم‌ها ================= */
+dialog {
+  width: min(520px, 94vw);
+  max-height: 92vh;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--solid);
+  color: var(--ink);
+  overflow: auto;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25);
+}
+dialog[open] { animation: in .18s ease; }
+dialog::backdrop { background: rgba(8, 18, 16, 0.55); backdrop-filter: blur(4px); }
+form label { display: block; font-size: .84rem; margin-top: 9px; font-weight: 600; }
+form label > input, form label > select, form label > textarea { width: 100%; margin-top: 4px; font-weight: 500; }
+
+.frm-sub { color: var(--mut); font-size: .8rem; margin: 2px 0 4px; }
+.frm-sec { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px 13px; background: var(--bg); }
+.frm-sec > b { display: flex; align-items: center; gap: 7px; font-size: .86rem; }
+.frm-sec > b svg { width: 16px; height: 16px; color: var(--pri); flex: none; }
+.frm-sec > small { display: block; color: var(--mut); font-size: .72rem; margin-bottom: 2px; }
+.frm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.frm-grid .full { grid-column: 1/-1; }
+.req { color: var(--bad); font-style: normal; font-weight: 800; }
+.frm-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.frm-foot button { min-width: 118px; }
+@media(max-width: 480px) { .frm-grid { grid-template-columns: 1fr; } }
+
+.csel { position: relative; }
+.csel-btn { width: 100%; justify-content: space-between; text-align: right; min-height: 39px; background: var(--solid); font-weight: 500; }
+.csel-btn .csel-chev { width: 16px; height: 16px; flex: none; color: var(--mut); transition: transform .15s; }
+.csel.open .csel-chev { transform: rotate(180deg); }
+.csel.open .csel-btn { border-color: var(--pri); }
+.csel-list { position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 6; background: var(--solid); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.22); max-height: 240px; overflow: auto; padding: 4px; animation: in .12s; }
+.csel-opt { padding: 8px 10px; border-radius: 9px; cursor: pointer; font-size: .86rem; font-weight: 500; }
+.csel-opt:hover { background: var(--soft); }
+.csel-opt.sel { color: var(--pri); font-weight: 700; background: var(--soft); }
+
+.seg { display: flex; gap: 4px; background: var(--solid); border: 1px solid var(--line); border-radius: 11px; padding: 4px; margin-top: 4px; }
+.seg-btn { flex: 1; border: 0; background: none; border-radius: 8px; font-weight: 700; min-height: 33px; padding: 4px 10px; }
+.seg-btn.act { background: var(--pri); color: var(--on); }
+
+.birth-panel { margin: 12px 0; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.birth-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.birth-heading b { font-size: .9rem; } .birth-heading small { font-size: .74rem; color: var(--mut); display: block; }
+.birth-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--pri); color: var(--on); }
+.birth-fields { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; }
+.date-field { display: flex; flex-direction: column; gap: 4px; margin: 0 !important; }
+.date-field > span { font-size: .75rem; font-weight: 700; color: var(--mut); }
+.date-field select, .date-field input { width: 100%; min-height: 42px; text-align: center; font-weight: 700; border-radius: 10px; margin-top: 0; }
+.date-field input { direction: ltr; font-variant-numeric: tabular-nums; }
+.birth-age { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--solid); border: 1px solid var(--line); font-size: .84rem; }
+.birth-age strong { color: var(--pri); font-size: .95rem; }
+
+.digit-input { direction: ltr; text-align: center; letter-spacing: .08em; font-variant-numeric: tabular-nums; font-weight: 700; }
+.money-input { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .02em; }
+
+#toast {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  margin: auto;
+  max-width: 420px;
+  padding: 11px 14px;
+  z-index: 30;
+  background: var(--solid);
+  border: 1px solid var(--line);
+  border-right: 4px solid var(--pri);
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: .88rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+#toast:empty { display: none; }
+#toast.ok { border-right-color: var(--ok); }
+#toast.err { border-right-color: var(--bad); }
+
+.warn { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; margin-bottom: 10px; }
+.warn > svg { width: 48px; height: 48px; padding: 10px; border-radius: 50%; background: color-mix(in srgb, var(--amb) 16%, transparent); color: var(--amb); }
+.err { display: flex; align-items: center; gap: 6px; margin-top: 5px; padding: 4px 9px; border-radius: 8px; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); font-size: .78rem; font-weight: 600; }
+[aria-invalid=true] { border-color: var(--bad) !important; background: color-mix(in srgb, var(--bad) 5%, var(--solid)); }
+
+.tabs { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+.tabs button { flex: 1; min-width: 110px; border-radius: 11px; }
+.tabs button.act { background: var(--pri); color: var(--on); border-color: var(--pri); }
+
+.expense-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.expense-row:last-child { border-bottom: 0; }
+
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: .71rem; font-weight: 700; background: var(--soft); color: var(--pri); white-space: nowrap; }
+.badge.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.badge.warn { background: color-mix(in srgb, var(--amb) 18%, transparent); color: var(--amb); }
+.badge.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+
+.pdf-fields label { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-weight: 500; }
+.pdf-fields input { width: auto; min-height: 0; }
+.check-row { display: flex; align-items: center; gap: 9px; margin-top: 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--solid); }
+.check-row input { width: auto; min-height: 0; accent-color: var(--pri); }
+
+.filter-panel { margin: 10px 0; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.filter-panel .filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; }
+.filter-panel label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; font-weight: 700; color: var(--mut); }
+.filter-panel label input, .filter-panel label select { font-weight: 600; color: var(--ink); min-height: 36px; }
+.filter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--pri); font-size: .75rem; font-weight: 700; }
+.filter-chip button { border: 0; background: transparent; color: var(--bad); font-weight: 800; min-height: auto; padding: 0 3px; }
+
+.grp-card { display: flex; flex-direction: column; gap: 7px; }
+.grp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.grp-meta { font-size: .82rem; color: var(--mut); display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+
+@media(prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ================= دکمه شناور افزودن (FAB) ================= */
+#fab {
+  position: fixed;
+  bottom: 84px;
+  left: 14px;
+  z-index: 6;
+  width: 54px;
+  height: 54px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--pri);
+  color: var(--on);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--pri) 38%, transparent);
+  transition: background .15s, transform .15s;
+}
+#fab:hover { background: var(--pri-2); transform: translateY(-2px); }
+#fab svg { width: 24px; height: 24px; }
+
+#fabMenu {
+  position: fixed;
+  bottom: 146px;
+  left: 14px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  animation: in .15s ease;
+}
+#fabMenu button {
+  background: var(--solid);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 9px 15px;
+  font-size: .85rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+}
+#fabMenu button svg { width: 16px; height: 16px; color: var(--pri); }
+
+@media(min-width: 860px) {
+  #fab { bottom: 28px; left: 28px; }
+  #fabMenu { bottom: 90px; left: 28px; }
+}
+@media(max-width: 480px) {
+  #fab { bottom: 80px; left: 12px; width: 50px; height: 50px; border-radius: 16px; }
+  #fabMenu { bottom: 138px; left: 12px; }
+  .grid { grid-template-columns: 1fr; gap: 7px; }
+  .p-card { padding: 9px 11px; gap: 6px; }
+  .av { width: 32px; height: 32px; font-size: .82rem; }
+  .p-title b, .fin-name b { font-size: .89rem; }
+  .p-meta { font-size: .74rem; }
+  .p-actions button { min-height: 30px; font-size: .76rem; padding: 3px 6px; }
+  .fin-field input, .fin-field select { min-height: 31px; font-size: .78rem; }
+}
+@media(max-width: 400px) { .birth-fields { grid-template-columns: 1fr; } .expense-row { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
+
+<!-- مجموعه آیکون‌های مینیمال و یکدست (سبک Lucide) -->
 <svg style="display:none">
-<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
-<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
-<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3L2 20h20zM12 10v4M12 17h.01"/></symbol>
-<symbol id="done" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
-<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
-<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-8 14-8 14 0M17 4a4 4 0 010 8M19 15c2 1 3 3 3 6"/></symbol>
-<symbol id="layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 18l9 5 9-5"/></symbol>
-<symbol id="check" viewBox="0 0 24 24"><path d="M9 11l3 3 8-9M20 13v7H4V4h11"/></symbol>
-<symbol id="file" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></symbol>
-<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></symbol>
-<symbol id="report" viewBox="0 0 24 24"><path d="M4 20v-7M10 20V4M16 20v-10M2 20h20"/></symbol>
-<symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="crescent" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M19 3v4M21 5h-4"/></symbol>
+  <symbol id="palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="done" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="report" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="filter" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
+
 <header>
-  <div><h1 id="brand">سامانه مدیریت اعتکاف</h1><small id="today"></small></div>
-  <button data-a="theme" aria-label="تغییر پوسته" class="svg-only"><svg><use href="#moon"/></svg></button>
+  <div class="brand-wrap">
+    <div class="brand-logo"><svg><use href="#crescent"/></svg></div>
+    <div>
+      <h1 id="brand">سامانه مدیریت اعتکاف</h1>
+      <small id="today"></small>
+    </div>
+  </div>
+  <div class="theme-wrap">
+    <button data-a="toggleThemeMenu" aria-label="انتخاب تم ظاهری" class="svg-only" title="تغییر تم ظاهری">
+      <svg><use href="#palette"/></svg>
+      <span style="font-size:.8rem;display:none" class="desk-lbl">پوسته</span>
+    </button>
+    <div id="themeMenu" class="theme-menu" hidden>
+      <div class="theme-menu-title">انتخاب تم ظاهری</div>
+      <button type="button" class="theme-opt" data-a="setTheme" data-id="turquoise">
+        <span class="swatch" style="background:#0d6e5e"></span> فیروزه‌ای مسجد (روشن)
+      </button>
+      <button type="button" class="theme-opt" data-a="setTheme" data-id="sand">
+        <span class="swatch" style="background:#8c5e35"></span> خاکی و کاهگلی (گرم)
+      </button>
+      <button type="button" class="theme-opt" data-a="setTheme" data-id="mono">
+        <span class="swatch" style="background:#18181b"></span> مینیمال خالص (سفید)
+      </button>
+      <div style="height:1px;background:var(--line);margin:4px 6px"></div>
+      <button type="button" class="theme-opt" data-a="setTheme" data-id="dark">
+        <span class="swatch" style="background:#192623;border-color:#38bda6"></span> شبِ قدر (تیره)
+      </button>
+      <button type="button" class="theme-opt" data-a="setTheme" data-id="midnight">
+        <span class="swatch" style="background:#171d2e;border-color:#818cf8"></span> لاجوردی شبانه (تیره)
+      </button>
+      <button type="button" class="theme-opt" data-a="setTheme" data-id="emerald">
+        <span class="swatch" style="background:#13221c;border-color:#10b981"></span> زمردیِ سحر (تیره)
+      </button>
+    </div>
+  </div>
 </header>
+
 <main id="app">در حال بارگذاری…</main>
 <nav id="nav"></nav>
+
 <button id="fab" data-a="fab" aria-label="افزودن"><svg><use href="#plus"/></svg></button>
 <div id="fabMenu" hidden>
   <button type="button" data-a="fabAddP"><svg><use href="#users"/></svg> افزودن معتکف</button>
   <button type="button" data-a="fabAddG"><svg><use href="#layers"/></svg> گروه جدید</button>
 </div>
+
 <dialog id="dlg" aria-label="پنجره گفتگو"></dialog>
 <div id="toast" role="status"></div>
 
@@ -571,17 +797,9 @@ function jalaliAge(birth) {
   return age >= 0 ? age : null;
 }
 
-function validNid(nid) {
-  return /^\d{10}$/.test(nid);
-}
-
-function formatMoney(n) {
-  const v = Math.round(Number(n) || 0);
-  return v.toLocaleString('en-US');
-}
-function parseMoney(s) {
-  return Math.max(0, parseInt(en(String(s)).replace(/[^\d-]/g, ''), 10) || 0);
-}
+function validNid(nid) { return /^\d{10}$/.test(nid); }
+function formatMoney(n) { return (Math.round(Number(n) || 0)).toLocaleString('en-US'); }
+function parseMoney(s) { return Math.max(0, parseInt(en(String(s)).replace(/[^\d-]/g, ''), 10) || 0); }
 
 const MONTHS = 'فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند'.split(' ');
 
@@ -608,13 +826,8 @@ const GRADES = {1:'اول دبستان', 2:'دوم دبستان', 3:'سوم دب
 function parseGrade(s) {
   const t = en(String(s || '')).trim();
   if (/^\d+$/.test(t)) return +t;
-  const ents = Object.entries(GRADES);
-  const exact = ents.find(([, l]) => l === t);
-  if (exact) return +exact[0];
-  const cands = ents.filter(([, l]) => (t.length > 1 && l.startsWith(t)) || (t.length > 1 && t.includes(l)));
-  if (!cands.length) return NaN;
-  cands.sort((a, b) => b[1].length - a[1].length);
-  return +cands[0][0];
+  const found = Object.entries(GRADES).find(([, l]) => l === t || (t.length > 1 && t.includes(l)));
+  return found ? +found[0] : NaN;
 }
 const FIELDS = ['ریاضی فیزیک', 'علوم تجربی', 'علوم انسانی', 'فنی و حرفه‌ای', 'کاردانش'];
 const PAY_METHODS = {card: 'کارت‌به‌کارت', cash: 'نقد', pos: 'کارتخوان', '': '—'};
@@ -687,17 +900,17 @@ function toast(m, type = 'err') {
   timer = setTimeout(() => T.textContent = '', 4000);
 }
 function modal(html, closeBtn = true) {
-  dlg.innerHTML = html + (closeBtn ? '<div class="row" style="margin-top:12px"><button type="button" data-a="close">بستن</button></div>' : '');
+  dlg.innerHTML = html + (closeBtn ? '<div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" data-a="close">بستن</button></div>' : '');
   if (!dlg.open) dlg.showModal();
 }
 function ask(text, fn) {
-  modal(`<div class="warn">${svg('alert')}<p>${esc(text)}</p></div><button class="off" data-a="yes">تأیید</button>`);
+  modal(`<div class="warn">${svg('alert')}<p>${esc(text)}</p></div><div class="row" style="justify-content:center"><button class="off" data-a="yes">تأیید و ادامه</button></div>`);
   const yb = dlg.querySelector('[data-a="yes"]');
   if (yb) yb.addEventListener('click', () => fn(), {once: true});
 }
 const svg = i => `<svg><use href="#${i}"/></svg>`;
 const icon = (a, id) => {
-  const i = /^addToGroup/.test(a) ? 'plus' : /^edit/.test(a) ? (id ? 'edit' : 'plus') : /^del/.test(a) ? 'trash' : /pdf|export|print/.test(a) ? 'file' : '';
+  const i = /^addToGroup/.test(a) ? 'plus' : /^edit/.test(a) ? (id ? 'edit' : 'plus') : /^del/.test(a) ? 'trash' : /pdf|export|print/.test(a) ? 'file' : /^showP|^viewGroup/.test(a) ? 'eye' : '';
   return i ? svg(i) : '';
 };
 function fail(f, name, msg) {
@@ -717,20 +930,21 @@ const opts = (list, val, all) =>
   (all ? `<option value="">${all}</option>` : '') +
   list.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 
-const combo = (name, list, val, placeholder, opts = {}) => {
+const csel = (name, list, val, placeholder) => {
   const cur = list.find(([v]) => String(v) === String(val));
-  const disp = cur ? cur[1] : String(val ?? '');
-  return `<div class="csel combo"${opts.id ? ` id="${esc(opts.id)}"` : ''}>
-    <input class="combo-in" type="text" value="${esc(disp)}" placeholder="${esc(placeholder || 'انتخاب کنید')}" autocomplete="off" ${opts.free ? `name="${esc(name)}"` : ''}>
-    <svg class="combo-chev"><use href="#chev"/></svg>
-    ${opts.free ? '' : `<input type="hidden" name="${esc(name)}" value="${esc(val ?? '')}">`}
+  return `<div class="csel" data-csel="${esc(name)}">
+    <button type="button" class="csel-btn">
+      <span class="csel-val">${esc(cur ? cur[1] : (placeholder || 'انتخاب کنید'))}</span>
+      <svg class="csel-chev"><use href="#chev"/></svg>
+    </button>
     <div class="csel-list" hidden>${list.map(([v, l]) =>
-      `<div class="csel-opt ${String(v) === String(val) ? 'sel' : ''}" data-v="${esc(v)}" data-hay="${esc(norm(l + ' ' + v))}">${esc(l)}</div>`).join('')}</div>
+      `<div class="csel-opt ${String(v) === String(val) ? 'sel' : ''}" data-v="${esc(v)}">${esc(l)}</div>`).join('')}</div>
+    <input type="hidden" name="${esc(name)}" value="${esc(val ?? '')}">
   </div>`;
 };
 const empty = t => `<div class="card"><small>${t}</small></div>`;
 const stats = a => `<div class="stats">${a.map(([l, v]) =>
-  `<div class="card"><span class="tile"><svg><use href="#${/حاضر|غایب|ثبت/.test(l) ? 'check' : /هزینه|تومان|مانده|پرداخت/.test(l) ? 'file' : /گروه/.test(l) ? 'layers' : 'users'}"/></svg></span><div><b>${typeof v === 'number' ? fa(v) : esc(v)}</b><small>${l}</small></div></div>`
+  `<div class="card"><span class="tile"><svg><use href="#${/حاضر|غایب|ثبت/.test(l) ? 'check' : /هزینه|تومان|مانده|پرداخت/.test(l) ? 'wallet' : /گروه/.test(l) ? 'layers' : 'users'}"/></svg></span><div><b>${typeof v === 'number' ? fa(v) : esc(v)}</b><small>${l}</small></div></div>`
 ).join('')}</div>`;
 
 const person = id => S.passengers.find(p => p.id === id);
@@ -830,10 +1044,10 @@ function filters() {
         ['school','مرتب: مدرسه'],
         ['grade','مرتب: پایه'],
       ], F.sort)}</select>
-      <button type="button" data-a="toggleAdvFilter" class="${showAdvFilter?'pri':''}">فیلتر پیشرفته</button>
+      <button type="button" data-a="toggleAdvFilter" class="${showAdvFilter?'pri':''}">${svg('filter')} فیلتر</button>
       <button type="button" data-a="clearFilters" class="bad">پاک کردن</button>
     </div>
-    ${chips.length ? `<div class="row" style="margin-top:6px">${chips.map(c=>`<span class="filter-chip">${esc(c.label)}: ${esc(c.val)} <button type="button" data-a="clearChip" data-id="${esc(c.k)}" aria-label="حذف">×</button></span>`).join('')}<small style="margin-right:auto">${fa(count)} مورد</small></div>` : `<div class="row" style="margin-top:4px"><small>${fa(count)} مورد</small></div>`}
+    ${chips.length ? `<div class="row" style="margin-top:8px">${chips.map(c=>`<span class="filter-chip">${esc(c.label)}: ${esc(c.val)} <button type="button" data-a="clearChip" data-id="${esc(c.k)}" aria-label="حذف">×</button></span>`).join('')}<small style="margin-right:auto">${fa(count)} مورد</small></div>` : `<div class="row" style="margin-top:5px"><small>${fa(count)} مورد</small></div>`}
     ${showAdvFilter ? `<div class="filter-panel">
       <div class="filter-grid">
         <label>نام<input data-f="firstName" value="${esc(F.firstName)}" placeholder="شامل…"></label>
@@ -861,7 +1075,11 @@ const views = {
     const pct = people ? Math.round(paid / people * 100) : 0;
     const st = S.settings || {};
     return backupNotice() + `<div class="hero">
-      <div><h2 style="margin:0;color:#fff">${esc(st.orgName || 'وضعیت اعتکاف در یک نگاه')}</h2><p style="opacity:.9;font-size:.9rem">${st.periodName ? esc(st.periodName) + ' · ' : ''}${fa(people)} معتکف در ${fa(groupsCount)} گروه ثبت شده‌اند</p></div>
+      <div>
+        <h2 style="margin:0 0 4px;color:#fff;font-size:1.2rem">${esc(st.orgName || 'وضعیت اعتکاف در یک نگاه')}</h2>
+        <p style="opacity:.9;font-size:.88rem">${st.periodName ? esc(st.periodName) + ' · ' : ''}${fa(people)} معتکف در ${fa(groupsCount)} گروه ثبت شده‌اند</p>
+        <small style="color:rgba(255,255,255,0.75);font-size:.76rem;display:block;margin-top:6px">نرخ تسویه شهریه معتکفین</small>
+      </div>
       <div class="ring" style="--p:${pct}"><b>${fa(pct)}٪</b></div>
     </div>` +
     stats([
@@ -878,8 +1096,10 @@ const views = {
 
   people() {
     const tab = (v, t) => `<button type="button" data-a="roleTab" data-id="${v}" class="${(F.role || '') === v ? 'act' : ''}">${t}</button>`;
-    return `<h2>فهرست معتکفین</h2>
-      <p class="row" style="margin-bottom:8px">${btn('editP', 'افزودن معتکف', '', 'pri')}</p>
+    return `<div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">فهرست معتکفین</h2>
+        ${btn('editP', 'افزودن معتکف', '', 'pri')}
+      </div>
       <div class="tabs">${tab('', 'همه')}${tab('student', 'دانش‌آموز')}${tab('staff', 'کادر')}</div>
       ${filters()}
       <div id="list" class="grid"></div>`;
@@ -905,14 +1125,14 @@ const views = {
               <b style="font-size:1rem">${esc(g.name)}</b>
               <div class="grp-meta">
                 <span>سرگروه: <b>${esc(g.leader || '—')}</b></span>
-                <span>محل استقرار: <b>${esc(g.location || '—')}</b></span>
+                <span>محل: <b>${esc(g.location || '—')}</b></span>
               </div>
             </div>
             <span class="badge">${fa(members.length)} نفر</span>
           </div>
           ${g.note ? `<small>${esc(g.note)}</small>` : ''}
           <div class="p-actions">
-            ${btn('viewGroupMembers', 'مشاهده اعضا', g.id)}
+            ${btn('viewGroupMembers', 'اعضا', g.id)}
             ${btn('editG', 'ویرایش', g.id)}
             ${btn('delG', 'حذف', g.id, 'bad')}
           </div>
@@ -924,11 +1144,11 @@ const views = {
     return `<h2>حضور و غیاب معتکفین</h2>
       <div class="row">
         ${btn('day', 'روز قبل', -1)}
-        <b>${jdateFa(day + 'T12:00')}</b>
+        <b style="padding:0 6px">${jdateFa(day + 'T12:00')}</b>
         ${btn('day', 'روز بعد', 1)}
         ${btn('day', 'امروز', 0)}
       </div>
-      <p class="row" style="margin-top:8px">${btn('allPresent', 'همه حاضر', '', 'pri')}${btn('allAbsent', 'همه غایب', '', 'bad')}${btn('clearDay', 'پاک کردن این روز', '', 'bad')}<small>افرادی که هنوز ثبت نشده‌اند حاضر می‌شوند.</small></p>
+      <p class="row" style="margin-top:10px">${btn('allPresent', 'همه حاضر', '', 'pri')}${btn('allAbsent', 'همه غایب', '', 'bad')}${btn('clearDay', 'پاک کردن این روز', '', 'bad')}</p>
       ${filters()}
       <div id="sum"></div>
       <div id="list" class="grid"></div>`;
@@ -942,10 +1162,10 @@ const views = {
     const expTotal = exp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
     const peoplePanel = `
-      <div class="card" style="padding:10px 12px">
+      <div class="card" style="padding:11px 13px">
         <div class="row">
           <label style="flex:1;min-width:180px;font-size:.82rem;font-weight:700">هزینه مصوب هر نفر (تومان)
-            <input id="feeBase" class="money-input" inputmode="numeric" value="${formatMoney(S.feeAmount || 0)}" placeholder="مثلاً 250,000" style="width:100%;margin-top:3px">
+            <input id="feeBase" class="money-input" inputmode="numeric" value="${formatMoney(S.feeAmount || 0)}" placeholder="مثلاً 250,000" style="width:100%;margin-top:4px">
           </label>
         </div>
       </div>
@@ -958,7 +1178,7 @@ const views = {
         return `<article class="card p-card finance-person" data-name="${esc(norm(fullName(p)))}">
           <div class="fin-top">
             <div class="fin-name">
-              <span class="av" style="width:28px;height:28px;font-size:.78rem">${esc(fullName(p)[0] || '')}</span>
+              <span class="av" style="width:30px;height:30px;font-size:.8rem">${esc(fullName(p)[0] || '')}</span>
               <b>${esc(fullName(p))}</b>
             </div>
             <label class="fin-check ${isPaid ? 'is-paid' : ''}">
@@ -1006,7 +1226,7 @@ const views = {
 
     return `<div class="row" style="justify-content:space-between">
         <div><h2 style="margin:0">امور مالی اعتکاف</h2><small>پرداخت معتکفین و هزینه‌های برنامه</small></div>
-        <span class="tile">﷼</span>
+        <span class="tile">${svg('wallet')}</span>
       </div>
       <div class="tabs">
         <button type="button" data-a="finTab" data-id="people" class="${financeTab === 'people' ? 'act' : ''}">پرداخت معتکفین</button>
@@ -1019,28 +1239,27 @@ const views = {
     const ab = autoBackupInfo();
     const st = S.settings || {};
     return `<div class="row" style="justify-content:space-between">
-        <h2>گزارش‌ها و ورود / خروج</h2>
+        <h2 style="margin:0">گزارش‌ها و تنظیمات</h2>
         ${btn('exportPdf', 'دانلود PDF معتکفین', '', 'pri')}
       </div>
-      <h2>تنظیمات</h2>
+      <h2>تنظیمات سامانه</h2>
       <div class="card">
         <label>نام مسجد / برگزارکننده<input data-set="orgName" value="${esc(st.orgName || '')}" placeholder="مثلاً مسجد جامع شهرستان"></label>
-        <label style="margin-top:8px">دوره اعتکاف<input data-set="periodName" value="${esc(st.periodName || '')}" placeholder="مثلاً ماه رمضان ۱۴۰۵"></label>
+        <label style="margin-top:10px">دوره اعتکاف<input data-set="periodName" value="${esc(st.periodName || '')}" placeholder="مثلاً ماه رمضان ۱۴۰۵"></label>
         <p style="margin-top:8px"><small>این نام‌ها در عنوان برنامه، داشبورد و سربرگ PDFها درج می‌شود.</small></p>
       </div>
       <h2>پشتیبان‌گیری</h2>
       <div class="card">
-        ${btn('export', 'دریافت فایل پشتیبان', '', 'pri')}
-        <p style="margin-top:10px"><label>بازیابی از فایل <input type="file" id="imp" accept=".json,application/json"></label></p>
+        ${btn('export', 'دریافت فایل پشتیبان (JSON)', '', 'pri')}
+        <p style="margin-top:12px"><label>بازیابی از فایل پشتیبان <input type="file" id="imp" accept=".json,application/json"></label></p>
         <small>برای حفظ اطلاعات، دوره‌ای پشتیبان بگیرید.</small>
       </div>
-      <h2>پشتیبان خودکار</h2>
+      <h2>پشتیبان خودکار مرورگر</h2>
       <div class="card">
         ${ab
           ? `<p>آخرین نسخه خودکار: <b>${jdateFa(ab.t)}</b> — ${fa((ab.state.passengers || []).length)} معتکف، نسخه ${fa(ab.rev || 0)}</p>
-             ${btn('restoreAuto', 'بازیابی اضطراری از نسخه خودکار', '', 'bad')}`
+             <div style="margin-top:10px">${btn('restoreAuto', 'بازیابی اضطراری از نسخه خودکار', '', 'bad')}</div>`
           : '<small>هنوز پشتیبان خودکاری ثبت نشده است. با اولین تغییر داده، به‌صورت خودکار در مرورگر ذخیره می‌شود.</small>'}
-        <p style="margin-top:8px"><small>این نسخه پس از هر ذخیره به‌روز می‌شود و برای بازیابی اضطراری در مرورگر نگه داشته می‌شود.</small></p>
       </div>`;
   }
 };
@@ -1077,12 +1296,12 @@ function list() {
               ${p.isBasij ? `<span class="badge ok">بسیج</span>` : ''}
             </div>
           </div>
-          <div class="p-meta">${esc(metaParts || '—')}${g && g.location ? ` · 📍 ${esc(g.location)}` : ''}</div>
+          <div class="p-meta">${esc(metaParts || '—')}${g && g.location ? ` · ${esc(g.location)}` : ''}</div>
         </div>
       </div>
       <div class="p-actions">${view === 'attend'
-        ? btn('markP', m[p.id] === 'p' ? '✓ حاضر' : 'حاضر', p.id, m[p.id] === 'p' ? 'on' : '') +
-          btn('markA', m[p.id] === 'a' ? '✕ غایب' : 'غایب', p.id, m[p.id] === 'a' ? 'off' : '')
+        ? btn('markP', m[p.id] === 'p' ? 'حاضر شد' : 'حاضر', p.id, m[p.id] === 'p' ? 'on' : '') +
+          btn('markA', m[p.id] === 'a' ? 'غایب شد' : 'غایب', p.id, m[p.id] === 'a' ? 'off' : '')
         : btn('showP', 'جزئیات', p.id) + btn('editP', 'ویرایش', p.id) + btn('delP', 'حذف', p.id, 'bad')
       }</div>
     </article>`;
@@ -1100,7 +1319,7 @@ function render() {
     ['people', 'users', 'معتکفین'],
     ['groups', 'layers', 'گروه‌ها'],
     ['attend', 'check', 'حضور و غیاب'],
-    ['finance', 'file', 'امور مالی'],
+    ['finance', 'wallet', 'امور مالی'],
     ['reports', 'report', 'گزارش‌ها']
   ].map(([v, i, t]) =>
     `<button data-a="go" data-id="${v}" class="${v === view ? 'act' : ''}"><svg><use href="#${i}"/></svg>${t}</button>`
@@ -1109,16 +1328,12 @@ function render() {
   list();
 }
 
-function isJalaliLeap(jy) {
-  return [1, 5, 9, 13, 17, 22, 26, 30].includes(jy % 33);
-}
-
+function isJalaliLeap(jy) { return [1, 5, 9, 13, 17, 22, 26, 30].includes(jy % 33); }
 function daysInMonth(m, y) {
   if (m <= 6) return 31;
   if (m <= 11) return 30;
   return isJalaliLeap(y) ? 30 : 29;
 }
-
 function getJalaliYearNow() {
   try {
     const n = parseInt(persianParts(new Date(), {year:'numeric'}).year, 10);
@@ -1145,7 +1360,7 @@ function groupForm(id) {
       </div>
     </div>
     <div class="frm-sec">
-      <b>${svg('home')} محل استقرار</b>
+      <b>${svg('pin')} محل استقرار</b>
       <small>مکان گروه در مسجد، برای هدایت معتکفین</small>
       <div class="frm-grid">
         <label class="full">محل استقرار
@@ -1189,7 +1404,7 @@ function viewGroupMembers(id) {
     </div>
     <p><small>سرگروه:</small> <b>${esc(g.leader || '—')}</b> · <small>محل استقرار:</small> <b>${esc(g.location || '—')}</b></p>
     <div style="margin-top:10px;max-height:50vh;overflow:auto">
-      ${members.length ? members.map((p, idx) => `<div style="padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+      ${members.length ? members.map((p, idx) => `<div style="padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
         <span>${fa(idx + 1)}. <b>${esc(fullName(p))}</b> <small>(${esc(p.school || '—')})</small></span>
         ${btn('showP', 'جزئیات', p.id)}
       </div>`).join('') : '<small>هنوز معتکفی در این گروه قرار نگرفته است. با دکمه «افزودن عضو» از بین ثبت‌نام‌شدگان اضافه کنید.</small>'}
@@ -1202,11 +1417,11 @@ function addToGroupPicker(gid) {
   const candidates = S.passengers.filter(p => p.groupId !== gid);
   modal(`<h2>افزودن عضو به «${esc(g.name)}»</h2>
     <p><small>از بین معتکفین ثبت‌شده انتخاب کنید. اگر فرد در گروه دیگری باشد، به این گروه منتقل می‌شود.</small></p>
-    <input id="gaddQ" placeholder="جستجوی نام یا کد ملی…">
+    <input id="gaddQ" placeholder="جستجوی نام یا کد ملی…" style="width:100%;margin-top:6px">
     <div style="margin-top:10px;max-height:50vh;overflow:auto">
       ${candidates.length ? candidates.map(p => {
         const og = groupOf(p.groupId);
-        return `<div class="gadd-row" data-name="${esc(norm(fullName(p) + ' ' + (p.nid || '')))}" style="padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px">
+        return `<div class="gadd-row" data-name="${esc(norm(fullName(p) + ' ' + (p.nid || '')))}" style="padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px">
           <span style="min-width:0"><b>${esc(fullName(p))}</b> <small>${og ? '· گروه فعلی: ' + esc(og.name) : '· بدون گروه'}</small></span>
           ${btn('assignToGroup', 'افزودن', gid + '|' + p.id, 'pri')}
         </div>`;
@@ -1265,15 +1480,17 @@ function passengerForm(id) {
       <small>مدرسه و پایه تحصیلی معتکف</small>
       <div class="frm-grid">
         <label class="full">مدرسه <i class="req" title="اجباری">*</i>
-          ${combo('school', schoolList().map(s => [s, s]), p.school || '', 'نام مدرسه — برای پیشنهاد تایپ کنید', {free: true})}
+          <input name="school" value="${esc(p.school || '')}" placeholder="نام مدرسه" list="schoolList">
+          <datalist id="schoolList">${schoolList().map(s => `<option value="${esc(s)}">`).join('')}</datalist>
           <small style="color:var(--mut);font-size:.72rem">مدرسه‌های ثبت‌شده قبلی هنگام تایپ پیشنهاد می‌شوند</small>
         </label>
         <label>پایه تحصیلی <i class="req" title="اجباری">*</i>
-          ${combo('grade', Object.entries(GRADES), p.role === 'staff' ? '' : (p.grade || 7), 'مثلاً ۷ یا هفتم', {id: 'gradeBox'})}
+          <input name="grade" inputmode="numeric" class="digit-input" list="gradeList" placeholder="مثلاً ۷" value="${p.role === 'staff' ? '' : esc(String(p.grade || 7))}">
+          <datalist id="gradeList">${Object.entries(GRADES).map(([n, l]) => `<option value="${n}">${l}</option>`).join('')}</datalist>
           <small id="gradeHint" style="color:var(--pri);font-size:.72rem;font-weight:700"></small>
         </label>
         <label id="fieldWrap" ${grade < 10 ? 'hidden' : ''}>رشته
-          ${combo('field', FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}
+          ${csel('field', FIELDS.map(f => [f, f]), p.field || '', 'انتخاب رشته')}
         </label>
       </div>
     </div>
@@ -1283,7 +1500,7 @@ function passengerForm(id) {
       <small>حلقه‌ای که در آن قرار می‌گیرد</small>
       <div class="frm-grid">
         <label class="full">گروه
-          ${combo('groupId', [['', 'بدون گروه'], ...groupOpts], p.groupId || '')}
+          ${csel('groupId', [['', 'بدون گروه'], ...groupOpts], p.groupId || '')}
         </label>
       </div>
     </div>
@@ -1306,13 +1523,15 @@ function passengerForm(id) {
       </div>
       <div class="birth-fields">
         <label class="date-field"><span>روز</span>
-          ${combo('d', Array.from({length: 31}, (_, i) => [i + 1, fa(i + 1)]), bd || '', '۱–۳۱')}
+          <input name="d" type="number" min="1" max="31" inputmode="numeric" value="${bd || ''}" list="dayList" placeholder="۱–۳۱">
+          <datalist id="dayList">${Array.from({length:31},(_,i)=>`<option value="${i+1}">`).join('')}</datalist>
         </label>
         <label class="date-field"><span>ماه</span>
-          ${combo('m', MONTHS.map((name, i) => [i + 1, fa(i + 1) + ' — ' + name]), bm || '', 'ماه')}
+          ${csel('m', MONTHS.map((name, i) => [i + 1, fa(i + 1) + ' — ' + name]), bm || '', 'ماه')}
         </label>
         <label class="date-field"><span>سال</span>
-          ${combo('y', years, by || '', 'مثلاً ۱۳۸۵')}
+          <input name="y" type="number" min="1300" max="1500" inputmode="numeric" value="${by || ''}" list="yearList" placeholder="مثلاً ۱۳۸۵">
+          <datalist id="yearList">${years.map(y => `<option value="${y}">`).join('')}</datalist>
         </label>
       </div>
       <div class="birth-age"><span>سن تقریبی</span><strong id="birthAgeValue">—</strong></div>
@@ -1336,15 +1555,16 @@ function passengerForm(id) {
     const el = form.querySelector('#birthAgeValue');
     if (el) el.textContent = a === null ? '—' : `${fa(a)} سال`;
   };
+  form.querySelectorAll('[name="d"],[name="m"],[name="y"]').forEach(x => x.addEventListener('input', updateAge));
   form.querySelectorAll('[name="d"],[name="m"],[name="y"]').forEach(x => x.addEventListener('change', updateAge));
   const syncField = () => {
-    const g = parseInt(en(form.elements.grade.value), 10);
+    const g = parseGrade(form.elements.grade.value);
     const fw = form.querySelector('#fieldWrap');
     if (fw) fw.hidden = !(g >= 10 && g <= 12);
-    const gVis = form.querySelector('#gradeBox .combo-in');
     const hint = form.querySelector('#gradeHint');
-    if (hint) hint.textContent = GRADES[g] ? 'پایه ' + GRADES[g] : (gVis && gVis.value.trim() ? 'پایه معتبر: ۱ تا ۱۲' : '');
+    if (hint) hint.textContent = GRADES[g] ? 'پایه ' + GRADES[g] : (form.elements.grade.value.trim() ? 'پایه معتبر: ۱ تا ۱۲' : '');
   };
+  form.elements.grade.addEventListener('input', syncField);
   form.elements.grade.addEventListener('change', syncField);
   form.elements.isBasij.addEventListener('change', () => {
     form.querySelector('#basijWrap').hidden = !form.elements.isBasij.checked;
@@ -1434,8 +1654,8 @@ function details(id) {
       ...(!c.paid ? [['باقیمانده', rem > 0 ? fa(formatMoney(rem)) + ' تومان' : '۰']] : []),
       ['نحوه پرداخت', PAY_METHODS[c.method || ''] || '—'],
       ['توضیحات', p.note || '—']
-    ].map(([k, v]) => `<p style="font-size:.9rem;margin:4px 0"><small>${k}:</small> ${esc(v)}</p>`).join('')}
-    <div class="row" style="margin-top:10px">${btn('editP', 'ویرایش', id)}</div>`);
+    ].map(([k, v]) => `<p style="font-size:.9rem;margin:5px 0"><small>${k}:</small> <b>${esc(v)}</b></p>`).join('')}
+    <div class="row" style="margin-top:12px">${btn('editP', 'ویرایش اطلاعات', id, 'pri')}</div>`);
 }
 
 function expenseForm(id) {
@@ -1446,7 +1666,7 @@ function expenseForm(id) {
     <label>مبلغ (تومان)<input name="amount" class="money-input" inputmode="numeric" value="${formatMoney(e.amount || 0)}" required></label>
     <label>تاریخ (تقویم دستگاه)<input name="date" type="date" value="${e.date || iso(new Date())}"><small id="jalaliDateHint"></small></label>
     <label>توضیح (اختیاری)<textarea name="note">${esc(e.note || '')}</textarea></label>
-    <p style="margin-top:14px"><button class="pri">ذخیره هزینه</button></p>
+    <p style="margin-top:14px"><button class="pri">${svg('done')} ذخیره هزینه</button></p>
   </form>`);
   const dateInp = dlg.querySelector('input[name="date"]');
   const hint = dlg.querySelector('#jalaliDateHint');
@@ -1489,7 +1709,7 @@ function pdfOptions() {
         `<label><input type="checkbox" name="pdfField" value="${k}" ${['nid','group','location','school','grade','paid'].includes(k)?'checked':''}> ${l}</label>`
       ).join('')}
     </div>
-    <p style="margin-top:14px">${btn('generatePdf', 'ادامه و چاپ / PDF', '', 'pri')}</p>`);
+    <p style="margin-top:14px">${btn('generatePdf', 'ادامه و ساخت PDF', '', 'pri')}</p>`);
 }
 
 function downloadBlob(filename, content, mime) {
@@ -1504,9 +1724,7 @@ function downloadBlob(filename, content, mime) {
         if (ret && typeof ret.then === 'function') {
           ret.then(ok => { if (ok) toast('فایل در Downloads ذخیره شد', 'ok'); });
           nativeOk = true;
-        } else if (ret) {
-          nativeOk = true;
-        }
+        } else if (ret) { nativeOk = true; }
       } catch (e) {}
       if (nativeOk) return true;
       try {
@@ -1533,13 +1751,10 @@ function downloadBlob(filename, content, mime) {
       URL.revokeObjectURL(url);
     }, 1500);
     return true;
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
 
 let __vazirFontBase64 = null;
-
 async function loadVazirFontBase64() {
   if (__vazirFontBase64) return __vazirFontBase64;
   const urls = [
@@ -1584,9 +1799,7 @@ async function loadPdfLibs() {
       await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
     }
     return !!(window.jspdf || window.jsPDF);
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
 
 async function makeTextPdf({ title, sub, head, body, landscape }) {
@@ -1594,11 +1807,7 @@ async function makeTextPdf({ title, sub, head, body, landscape }) {
   if (!ok) throw new Error('no-jspdf');
   const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
   const fontB64 = await loadVazirFontBase64();
-  const doc = new JsPDF({
-    orientation: landscape ? 'landscape' : 'portrait',
-    unit: 'mm',
-    format: 'a4'
-  });
+  const doc = new JsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
   if (fontB64) {
     doc.addFileToVFS('Vazirmatn-Regular.ttf', fontB64);
     doc.addFont('Vazirmatn-Regular.ttf', 'Vazirmatn', 'normal');
@@ -1657,9 +1866,7 @@ async function savePdfDoc(doc, pdfName) {
     if (window.FreeApp && typeof FreeApp.saveFile === 'function') {
       try {
         if (typeof FreeApp.on === 'function') {
-          FreeApp.on('saved', d => {
-            if (d && (d.location || d.name)) savedPath = d.location || d.name;
-          });
+          FreeApp.on('saved', d => { if (d && (d.location || d.name)) savedPath = d.location || d.name; });
         }
       } catch (e) {}
       const ret = FreeApp.saveFile(pdfName, 'application/pdf', dataUri);
@@ -1683,15 +1890,6 @@ async function savePdfDoc(doc, pdfName) {
   if (saved) {
     const where = savedPath ? (' مسیر: ' + savedPath) : (' نام فایل: ' + pdfName);
     toast('PDF متنی ذخیره شد.' + where, 'ok');
-    try {
-      const ban = document.createElement('div');
-      ban.id = 'saveBanner';
-      ban.style.cssText = 'position:fixed;bottom:84px;left:12px;right:12px;max-width:520px;margin:auto;z-index:20;padding:10px 14px;border-radius:12px;background:var(--solid);border:1px solid var(--line);border-right:4px solid var(--ok);font-weight:700';
-      ban.textContent = '✓ PDF ذخیره شد — ' + (savedPath || pdfName);
-      document.getElementById('saveBanner')?.remove();
-      document.body.appendChild(ban);
-      setTimeout(() => ban.remove(), 6000);
-    } catch (e) {}
   } else {
     toast('ذخیره PDF انجام نشد.', 'err');
   }
@@ -1753,11 +1951,7 @@ async function pdfExpenses() {
   try {
     const head = ['ردیف', 'موضوع', 'تاریخ', 'توضیح', 'مبلغ (تومان)'];
     const body = exp.map((e, i) => [
-      String(i + 1),
-      e.title || '',
-      e.date ? jdateFa(e.date + 'T12:00') : '—',
-      e.note || '—',
-      formatMoney(e.amount)
+      String(i + 1), e.title || '', e.date ? jdateFa(e.date + 'T12:00') : '—', e.note || '—', formatMoney(e.amount)
     ]);
     const doc = await makeTextPdf({
       title: 'فاکتور هزینه‌های اعتکاف' + (S.settings?.orgName ? ' — ' + S.settings.orgName : ''),
@@ -1825,12 +2019,19 @@ async function importFile(file) {
         });
       }, 'پشتیبان بازیابی شد')) dlg.close();
     });
-  } catch (e) {
-    toast('فایل پشتیبان معتبر نیست');
-  }
+  } catch (e) { toast('فایل پشتیبان معتبر نیست'); }
 }
 
 const actions = {
+  toggleThemeMenu: () => {
+    const tm = $('#themeMenu');
+    if (tm) tm.hidden = !tm.hidden;
+  },
+  setTheme: id => {
+    setTheme(id);
+    const tm = $('#themeMenu');
+    if (tm) tm.hidden = true;
+  },
   fab: () => {
     if (view === 'people') return actions.editP('');
     if (view === 'groups') return actions.editG('');
@@ -1843,7 +2044,6 @@ const actions = {
   toggleAdvFilter: () => { showAdvFilter = !showAdvFilter; render(); },
   clearFilters: () => { F = {q:'', firstName:'', lastName:'', father:'', nid:'', school:'', grade:'', field:'', groupId:'', basij:'', paid:'', method:'', role:'', sort: F.sort || 'surname'}; render(); },
   clearChip: k => { if (k in F) { F[k] = ''; render(); } },
-  theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
   close: () => dlg.close(),
   editP: id => passengerForm(id),
   showP: id => details(id),
@@ -1884,10 +2084,10 @@ const actions = {
     } else day = iso(new Date());
     render();
   },
-  allPresent: () => markAllPresent(),
+  allPresent: () => markAll('p', `${fa(filtered().filter(p => !marks()[p.id]).length)} نفر حاضر ثبت شدند`),
   allAbsent: () => markAll('a', `${fa(filtered().filter(p => marks()[p.id] !== 'a').length)} نفر غایب ثبت شدند`),
   clearDay: () => {
-    if (!Object.keys(marks()).length) return toast('برای این روز ثبت‌سازی وجود ندارد', 'ok');
+    if (!Object.keys(marks()).length) return toast('برای این روز ثبتی وجود ندارد', 'ok');
     ask('همه ثبت‌های حضور و غیاب این روز پاک شود؟', async () => {
       if (await save(s => { delete s.attendance[day]; }, 'ثبت‌های این روز پاک شد')) dlg.close();
     });
@@ -1911,11 +2111,6 @@ const actions = {
     ask(`اطلاعات فعلی با نسخه خودکار ${jdateFa(ab.t)} جایگزین شود؟`, async () => {
       if (await save(s => { Object.assign(s, ab.state); }, 'بازیابی اضطراری از نسخه خودکار انجام شد')) dlg.close();
     });
-  },
-  forceDl: () => {
-    if (window.__reportHtml) downloadBlob(window.__reportName || 'report.html', window.__reportHtml, 'text/html;charset=utf-8');
-    dlg.close();
-    toast('در حال دانلود…', 'ok');
   }
 };
 
@@ -1928,17 +2123,13 @@ function markAll(v, msg) {
   }, msg);
 }
 
-function markAllPresent() {
-  markAll('p', `${fa(filtered().filter(p => !marks()[p.id]).length)} نفر حاضر ثبت شدند`);
-}
-
 function backupNotice() {
   if (!S.passengers.length) return '';
   let last = null;
   try { last = JSON.parse(localStorage.getItem('lastBackup')); } catch (e) {}
   const days = last ? Math.floor((Date.now() - last.t) / 864e5) : null;
   if (last && (days < 3 || last.rev === S.rev)) return '';
-  return `<div class="card" role="status" style="border:1.5px solid var(--amb);margin-bottom:10px">
+  return `<div class="card" role="status" style="border:1.5px solid var(--amb);margin-bottom:12px">
     <b>${last ? `${fa(days)} روز است پشتیبان نگرفته‌اید` : 'هنوز پشتیبان نگرفته‌اید'}</b>
     <p style="font-size:.86rem;margin:4px 0 8px">برای حفظ اطلاعات، دوره‌ای از داده‌ها نسخه پشتیبان تهیه کنید.</p>
     ${btn('export', 'دریافت فایل پشتیبان', '', 'pri')}
@@ -1968,6 +2159,9 @@ function mark(id, v) {
 
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
+  document.querySelectorAll('.theme-opt').forEach(el => {
+    el.classList.toggle('act', el.dataset.id === t);
+  });
   try { localStorage.setItem('theme', t); } catch (e) {}
 }
 
@@ -1976,6 +2170,8 @@ document.addEventListener('click', e => {
   if (b) actions[b.dataset.a]?.(b.dataset.id);
   const fm = $('#fabMenu');
   if (fm && !fm.hidden && !e.target.closest('#fab') && !e.target.closest('#fabMenu')) fm.hidden = true;
+  const tm = $('#themeMenu');
+  if (tm && !tm.hidden && !e.target.closest('.theme-wrap')) tm.hidden = true;
 });
 
 document.addEventListener('submit', e => {
@@ -2061,70 +2257,35 @@ document.addEventListener('change', e => {
 
 dlg.addEventListener('close', () => { document.body.append(T); });
 
-function closeCombo(box) {
-  const list = box.querySelector('.csel-list');
-  if (list) list.hidden = true;
-  box.classList.remove('open');
-}
-function filterCombo(box) {
-  const list = box.querySelector('.csel-list');
-  if (!list) return;
-  const q = norm(box.querySelector('.combo-in').value);
-  list.querySelectorAll('.csel-opt').forEach(o => { o.hidden = !!q && !o.dataset.hay.includes(q); });
-  list.hidden = false;
-  box.classList.add('open');
-}
-function pickOpt(opt) {
-  const box = opt.closest('.combo');
-  const vis = box.querySelector('.combo-in');
-  const hid = box.querySelector('input[type="hidden"]');
-  vis.value = opt.textContent;
-  if (hid) {
-    hid.value = opt.dataset.v;
-    hid.dispatchEvent(new Event('change', {bubbles: true}));
-  }
-  box.querySelectorAll('.csel-opt').forEach(o => o.classList.toggle('sel', o === opt));
-  closeCombo(box);
-}
-
 dlg.addEventListener('click', e => {
   const opt = e.target.closest('.csel-opt');
-  if (opt) { pickOpt(opt); return; }
-  if (e.target.closest('.combo')) {
-    const box = e.target.closest('.combo');
-    if (e.target.classList.contains('combo-in')) filterCombo(box);
+  if (opt) {
+    const c = opt.closest('.csel');
+    const inp = c.querySelector('input[type="hidden"]');
+    const list = c.querySelector('.csel-list');
+    inp.value = opt.dataset.v;
+    c.querySelector('.csel-val').textContent = opt.textContent;
+    list.querySelectorAll('.csel-opt').forEach(o => o.classList.toggle('sel', o === opt));
+    list.hidden = true;
+    c.classList.remove('open');
+    inp.dispatchEvent(new Event('change', {bubbles: true}));
     return;
   }
-  dlg.querySelectorAll('.combo.open').forEach(closeCombo);
-});
-
-dlg.addEventListener('focusin', e => {
-  const box = e.target.closest('.combo');
-  if (box) filterCombo(box);
-});
-
-dlg.addEventListener('input', e => {
-  const box = e.target.closest('.combo');
-  if (!box || !e.target.classList.contains('combo-in')) return;
-  filterCombo(box);
-  const hid = box.querySelector('input[type="hidden"]');
-  if (!hid) return;
-  const t = en(e.target.value).trim();
-  if (hid.name === 'd' || hid.name === 'y') {
-    hid.value = /^\d+$/.test(t) ? t : '';
-    hid.dispatchEvent(new Event('change', {bubbles: true}));
+  const btn = e.target.closest('.csel-btn');
+  if (btn) {
+    const c = btn.closest('.csel');
+    const open = c.classList.toggle('open');
+    c.querySelector('.csel-list').hidden = !open;
+    return;
   }
-  if (hid.name === 'grade') {
-    const g = parseGrade(e.target.value);
-    hid.value = Number.isNaN(g) ? '' : String(g);
-    hid.dispatchEvent(new Event('change', {bubbles: true}));
-  }
+  dlg.querySelectorAll('.csel-list').forEach(l => { l.hidden = true; });
+  dlg.querySelectorAll('.csel.open').forEach(c => c.classList.remove('open'));
 });
 
 (async () => {
   let t;
   try { t = localStorage.getItem('theme'); } catch (e) {}
-  setTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  setTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'turquoise'));
   $('#today').textContent = jdateFa(Date.now());
   try {
     db = await openDB();
